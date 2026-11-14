@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../theme.dart';
 
@@ -10,6 +11,7 @@ import '../theme.dart';
 // ・船は真ん中に置いたまま、波に合わせてゆっくり上下に揺れる
 // ・川の波の線が左から右へ流れる（船は左を向いているので、左へ進んでいるように見える）。
 //   奥の波ほどゆっくり流し、遠近感を出す。棹で押したときは、少しだけ速く流れる
+// ・向こう岸の景色は、波よりもっとゆっくり流す（遠くのものほど遅く見えるため）
 // ・船頭は2枚の絵（棹を前に突いた・後ろまで押した）を、少し重ねながら切り替える
 // ・船の後ろ（右）に引き波を出す
 // 端末の設定で動きを減らしている人には、動かさずに出す
@@ -24,31 +26,34 @@ class RiverBoat extends StatefulWidget {
   State<RiverBoat> createState() => _RiverBoatState();
 }
 
-// すべての動きが、この長さでちょうど1周する（つなぎ目でがたつかないように）
-const _loopSeconds = 24.0;
 // 棹を1回さす時間
 const _poleSeconds = 2.4;
+// 川の流れの速さ（1秒に動く量）
+const _flowSpeed = 18.0;
+// 向こう岸の景色の絵（2000×198）の縦横の比
+const _farRatio = 2000 / 198;
 
 class _RiverBoatState extends State<RiverBoat> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: Duration(milliseconds: (_loopSeconds * 1000).round()),
-  );
+  // 経過した時間をそのまま使う（くり返しのつなぎ目で、景色が跳ばないように）
+  late final Ticker _ticker = createTicker((elapsed) {
+    setState(() => _seconds = elapsed.inMicroseconds / 1e6);
+  });
+  double _seconds = 0;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (MediaQuery.of(context).disableAnimations) {
-      _controller.stop();
-      _controller.value = 0;
-    } else if (!_controller.isAnimating) {
-      _controller.repeat();
+      _ticker.stop();
+      _seconds = 0;
+    } else if (!_ticker.isActive) {
+      _ticker.start();
     }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _ticker.dispose();
     super.dispose();
   }
 
@@ -60,6 +65,9 @@ class _RiverBoatState extends State<RiverBoat> with SingleTickerProviderStateMix
     // 水面が絵全体の89%の高さに来るように置き、その下にも手前の波を描く余白を残す
     final boatH = h * 0.8;
     final boatW = boatH * 600 / 510;
+    // 向こう岸は、下の端が奥の波（76%）にくっつくように置く
+    final farH = h * 0.42;
+    final farW = farH * _farRatio;
 
     return ClipRect(
       child: SizedBox(
@@ -67,22 +75,34 @@ class _RiverBoatState extends State<RiverBoat> with SingleTickerProviderStateMix
         child: LayoutBuilder(
           builder: (context, c) {
             final w = c.maxWidth;
-            return AnimatedBuilder(
-              animation: _controller,
-              builder: (context, _) {
-                final s = _controller.value * _loopSeconds; // 経過した秒
+            return Builder(
+              builder: (context) {
+                final s = _seconds; // 経過した秒
                 final p = (s % _poleSeconds) / _poleSeconds; // 棹をさす動きの進み（0〜1）
                 // 前半は棹を前に突いた絵、後半は後ろまで押した絵。切り替えの前後は少し重ねる
                 final pushed = still ? 1.0 : _blend(p);
                 // 川の流れ：一定の速さ＋棹で押したときに少し速くなる分
-                final flow = 18 * s + 6 * math.sin(2 * math.pi * s / _poleSeconds);
+                final flow = _flowSpeed * s + 6 * math.sin(2 * math.pi * s / _poleSeconds);
                 final bob = still ? 0.0 : 2 * math.sin(2 * math.pi * s / 3);
                 final tilt = still ? 0.0 : 0.012 * math.sin(2 * math.pi * s / 4);
                 final boatLeft = (w - boatW) / 2;
                 final boatTop = h * 0.89 - boatH * 0.89 + bob;
 
+                // 向こう岸：絵と、左右反転した絵を交互に並べる（反転どうしは端がぴったりつながる）。
+                // 波の0.15倍の速さで流す
+                final farShift = (flow * 0.15) % (farW * 2);
+                final farTiles = (w / farW).ceil() + 3;
+
                 return Stack(
                   children: [
+                    for (var i = 0; i < farTiles; i++)
+                      Positioned(
+                        left: farShift - farW * 2 + farW * i,
+                        top: h * 0.76 - farH,
+                        width: farW,
+                        height: farH,
+                        child: Transform.flip(flipX: i.isOdd, child: _far()),
+                      ),
                     Positioned.fill(
                       child: CustomPaint(painter: _WaterPainter(flow: flow, front: false)),
                     ),
@@ -127,6 +147,15 @@ class _RiverBoatState extends State<RiverBoat> with SingleTickerProviderStateMix
       ),
     );
   }
+
+  // 遠くに見えるよう、うすい色で出す
+  Widget _far() => Image.asset(
+    'assets/scenery/far_bank.png',
+    fit: BoxFit.fill,
+    color: AppColors.ink.withValues(alpha: 0.4),
+    colorBlendMode: BlendMode.srcIn,
+    errorBuilder: (_, _, _) => const SizedBox(),
+  );
 
   Widget _fill(String name) => Image.asset(
     'assets/scenery/$name.png',
@@ -214,8 +243,8 @@ class _WakePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     const count = 4;
     final gap = size.width / count;
-    // 24秒で12回ずれる速さ（1周の終わりで、ちょうど最初の形に戻る）
-    final shift = ((flow / (18 * _loopSeconds) * 12) % 1) * gap;
+    // 1秒に半分ずつずれる速さ
+    final shift = ((flow / _flowSpeed * 0.5) % 1) * gap;
     for (var i = 0; i < count + 1; i++) {
       final x = i * gap + shift - gap;
       if (x < 0) continue;
