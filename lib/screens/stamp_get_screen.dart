@@ -7,6 +7,7 @@ import '../models/route_guide.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/stamp_mark.dart';
+import 'shukuba_screen.dart';
 
 // スタンプを獲得したときの画面（QRを読んだ直後に出る）。
 // 後ろに放射状の光と紙吹雪を描き、スタンプが押される動きを見せる。
@@ -29,7 +30,7 @@ class StampGetScreen extends StatelessWidget {
     final String? subMessage;
     if (appState.allStamped) {
       message = 'すべての地点をめぐりました！';
-      subMessage = '宿場印と引き換えられます。';
+      subMessage = '宿場印を手に入れました。';
     } else if (onQuiz == null) {
       message = '最後の地点です。おつかれさまでした！';
       subMessage = null;
@@ -68,7 +69,20 @@ class StampGetScreen extends StatelessWidget {
                       const SizedBox(height: 14),
                       _MessageCard(message: message, subMessage: subMessage),
                       const SizedBox(height: 20),
-                      if (onQuiz != null) ...[
+                      // 全部そろったら、宿場印を受け取るボタンを一番上に出す。
+                      // 順番どおりに回らず、クイズのある地点で最後になった人のために「クイズに進む」も残す
+                      if (appState.allStamped) ...[
+                        BigButton(
+                          label: '宿場印を受け取る',
+                          filled: true,
+                          onPressed: () => ShukubaScreen.open(context, celebrate: true),
+                        ),
+                        const SizedBox(height: 10),
+                        if (onQuiz != null)
+                          BigButton(label: 'クイズに進む', onPressed: onQuiz)
+                        else
+                          BigButton(label: 'マップに戻る', onPressed: () => appState.goToTab(4)),
+                      ] else if (onQuiz != null) ...[
                         BigButton(label: 'クイズに進む', filled: true, onPressed: onQuiz),
                         const SizedBox(height: 10),
                         BigButton(label: 'マップに戻る', onPressed: () => appState.goToTab(4)),
