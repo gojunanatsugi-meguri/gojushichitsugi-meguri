@@ -4,9 +4,19 @@ import 'package:provider/provider.dart';
 import '../models/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/used_hanko.dart';
 
-class CouponsScreen extends StatelessWidget {
+class CouponsScreen extends StatefulWidget {
   const CouponsScreen({super.key});
+
+  @override
+  State<CouponsScreen> createState() => _CouponsScreenState();
+}
+
+class _CouponsScreenState extends State<CouponsScreen> {
+  // いま使ったクーポンの店ID。このクーポンにだけ、判子が押される動きをつける
+  // （アプリを開き直したときに、使用済みの判子が全部動き出さないように）
+  String? _justUsedShopId;
 
   // 一度使うと元に戻せないので、押し間違いを防ぐために確認をはさむ
   Future<void> _confirmUse(BuildContext context, Shop shop) async {
@@ -27,7 +37,10 @@ class CouponsScreen extends StatelessWidget {
         ],
       ),
     );
-    if (ok == true && context.mounted) context.read<AppState>().useCoupon(shop.id);
+    if (ok == true && context.mounted) {
+      setState(() => _justUsedShopId = shop.id);
+      context.read<AppState>().useCoupon(shop.id);
+    }
   }
 
   @override
@@ -59,7 +72,12 @@ class CouponsScreen extends StatelessWidget {
             else
               ...appState.obtainedCoupons.map((coupon) {
                 final usedAt = appState.couponUsedAt[coupon.id];
-                return _CouponCard(shop: coupon, usedAt: usedAt, onUse: () => _confirmUse(context, coupon));
+                return _CouponCard(
+                  shop: coupon,
+                  usedAt: usedAt,
+                  animateHanko: coupon.id == _justUsedShopId,
+                  onUse: () => _confirmUse(context, coupon),
+                );
               }),
           ],
         ),
@@ -69,37 +87,56 @@ class CouponsScreen extends StatelessWidget {
 }
 
 class _CouponCard extends StatelessWidget {
-  const _CouponCard({required this.shop, required this.usedAt, required this.onUse});
+  const _CouponCard({required this.shop, required this.usedAt, required this.animateHanko, required this.onUse});
 
   final Shop shop;
   final DateTime? usedAt;
+  final bool animateHanko;
   final VoidCallback onUse;
 
   @override
   Widget build(BuildContext context) {
     final used = usedAt != null;
 
-    // 使用済みは色を薄くして、まだ使えるクーポンと見分けやすくする
-    return Opacity(
-      opacity: used ? 0.55 : 1,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Ticket(shop: shop, used: used),
-            const SizedBox(height: 8),
-            if (used)
-              // 店員さんが一目で「いつ使ったか」を確かめられるように日時も出す
-              Text(
-                '使用済み（${_formatDateTime(usedAt!)}）',
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.inkSoft),
-              )
-            else
-              BigButton(label: 'このクーポンを使う', filled: true, onPressed: onUse),
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LayoutBuilder(
+            builder: (context, c) {
+              final ticketHeight = c.maxWidth / _Ticket.ratio;
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  // 使用済みは色を薄くして、まだ使えるクーポンと見分けやすくする
+                  Opacity(
+                    opacity: used ? 0.55 : 1,
+                    child: _Ticket(shop: shop, used: used),
+                  ),
+                  // 判子は薄くせず、引換券の右側に重ねて押す
+                  if (used)
+                    Positioned(
+                      // 店名とクーポンの内容（真ん中）にかからないよう、右端に寄せる
+                      right: 0,
+                      top: ticketHeight * 0.1,
+                      child: UsedHanko(size: ticketHeight * 0.8, animate: animateHanko),
+                    ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 8),
+          if (used)
+            // 店員さんが一目で「いつ使ったか」を確かめられるように日時も出す
+            Text(
+              '使用済み（${_formatDateTime(usedAt!)}）',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.inkSoft),
+            )
+          else
+            BigButton(label: 'このクーポンを使う', filled: true, onPressed: onUse),
+        ],
       ),
     );
   }
@@ -113,12 +150,12 @@ class _Ticket extends StatelessWidget {
   final Shop shop;
   final bool used;
 
-  static const _ratio = 1200 / 393;
+  static const ratio = 1200 / 393;
 
   @override
   Widget build(BuildContext context) {
     return AspectRatio(
-      aspectRatio: _ratio,
+      aspectRatio: ratio,
       child: LayoutBuilder(
         builder: (context, c) {
           return Stack(

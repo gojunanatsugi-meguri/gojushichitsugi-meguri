@@ -21,6 +21,13 @@ AppState allStampedState() {
   return s;
 }
 
+// 端末の「動きを減らす」をオンにする。
+// 船の絵はずっと動き続けるので、オンにしないと pumpAndSettle（動きが止まるまで待つ）が終わらない
+void reduceMotion(WidgetTester tester) {
+  tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+}
+
 void main() {
   test('スタンプがそろっていないときは、宿場印はまだない', () {
     final s = AppState()..checkIn(findShopById('shop1')!);
@@ -44,6 +51,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    reduceMotion(tester);
 
     await tester.pumpWidget(ChangeNotifierProvider.value(
       value: allStampedState(),
@@ -62,6 +70,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    reduceMotion(tester);
 
     await tester.pumpWidget(const GojushichitsugiApp());
     await startApp(tester);
