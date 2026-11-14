@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../models/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -15,8 +16,14 @@ class CouponsScreen extends StatelessWidget {
         title: Text('「${shop.name}」のクーポンを使いますか？'),
         content: const Text('お店の方の前で押してください。\n使ったクーポンは元に戻せません。', style: TextStyle(fontSize: 18)),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('戻る', style: TextStyle(fontSize: 18))),
-          FilledButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('使う', style: TextStyle(fontSize: 18))),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('戻る', style: TextStyle(fontSize: 18)),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('使う', style: TextStyle(fontSize: 18)),
+          ),
         ],
       ),
     );
@@ -32,26 +39,27 @@ class CouponsScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Text('獲得クーポン', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.ink)),
+            const Text(
+              '獲得クーポン',
+              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.ink),
+            ),
             const SizedBox(height: 4),
-            const Text('お店で「このクーポンを使う」を押して、この画面をお店の方に見せてください。',
-                style: TextStyle(color: AppColors.inkSoft)),
+            const Text('お店で「このクーポンを使う」を押して、この画面をお店の方に見せてください。', style: TextStyle(color: AppColors.inkSoft)),
             const SizedBox(height: 20),
 
             if (appState.obtainedCoupons.isEmpty)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 30),
-                child: Text('まだクーポンがありません。QRを読み取ってクイズに正解すると、ここに増えていきます。',
-                    textAlign: TextAlign.center, style: TextStyle(color: AppColors.inkSoft)),
+                child: Text(
+                  'まだクーポンがありません。QRを読み取ってクイズに正解すると、ここに増えていきます。',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.inkSoft),
+                ),
               )
             else
               ...appState.obtainedCoupons.map((coupon) {
                 final usedAt = appState.couponUsedAt[coupon.id];
-                return _CouponCard(
-                  shop: coupon,
-                  usedAt: usedAt,
-                  onUse: () => _confirmUse(context, coupon),
-                );
+                return _CouponCard(shop: coupon, usedAt: usedAt, onUse: () => _confirmUse(context, coupon));
               }),
           ],
         ),
@@ -74,38 +82,90 @@ class _CouponCard extends StatelessWidget {
     // 使用済みは色を薄くして、まだ使えるクーポンと見分けやすくする
     return Opacity(
       opacity: used ? 0.55 : 1,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          border: Border(left: BorderSide(color: used ? AppColors.line : AppColors.gold, width: 4)),
-        ),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 24),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(child: Text(shop.name, style: const TextStyle(fontWeight: FontWeight.w700))),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(shop.coupon,
-                      textAlign: TextAlign.right,
-                      style: const TextStyle(color: AppColors.indigo, fontWeight: FontWeight.w700)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
+            _Ticket(shop: shop, used: used),
+            const SizedBox(height: 8),
             if (used)
               // 店員さんが一目で「いつ使ったか」を確かめられるように日時も出す
-              Text('使用済み（${_formatDateTime(usedAt!)}）',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.inkSoft))
+              Text(
+                '使用済み（${_formatDateTime(usedAt!)}）',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.inkSoft),
+              )
             else
               BigButton(label: 'このクーポンを使う', filled: true, onPressed: onUse),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// 引換券の部分。筆で描いた枠（黒1色の絵）を藍色に塗りかえ、真ん中に店名とクーポンの内容を書く。
+// 枠の絵は引き伸ばすと筆の線がゆがむので、絵と同じ縦横の比（約3:1）で出す
+class _Ticket extends StatelessWidget {
+  const _Ticket({required this.shop, required this.used});
+
+  final Shop shop;
+  final bool used;
+
+  static const _ratio = 1200 / 393;
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: _ratio,
+      child: LayoutBuilder(
+        builder: (context, c) {
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/coupon/frame.png',
+                  fit: BoxFit.fill,
+                  color: used ? AppColors.inkSoft : AppColors.indigo,
+                  colorBlendMode: BlendMode.srcIn,
+                  errorBuilder: (_, _, _) => Container(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: AppColors.line),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+              ),
+              // 枠の線や飾りに文字がかからないよう、内側に余白をとる（絵を測った割合）
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  c.maxWidth * 0.16,
+                  c.maxHeight * 0.21,
+                  c.maxWidth * 0.12,
+                  c.maxHeight * 0.19,
+                ),
+                // 文字を大きくする設定の端末でも、枠からはみ出さないよう縮める
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(shop.name, style: minchoStyle.copyWith(fontSize: 20)),
+                        const SizedBox(height: 2),
+                        Text(
+                          shop.coupon,
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.indigo),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

@@ -7,7 +7,11 @@ const _kanjiNumbers = ['壱', '弐', '参', '肆', '伍', '陸', '漆', '捌', '
 
 String _kanjiNumber(int n) => n >= 1 && n <= _kanjiNumbers.length ? _kanjiNumbers[n - 1] : '$n';
 
-// 押したスタンプの見た目。朱色の二重丸に、地点の番号（漢数字）を入れる。
+// 地点ごとの絵（黒1色・背景透明の線画）。assets/stamps/cp1.png のように、地点の番号で探す
+String stampImagePath(int order) => 'assets/stamps/cp$order.png';
+
+// 押したスタンプの見た目。朱色の二重丸に、地点の絵と「枚方宿・壱」を入れる。
+// 絵がない地点は、今までどおり大きな漢数字を出す。
 // 地点ごとに少しずつ傾けて、手で押したように見せる
 class StampMark extends StatelessWidget {
   const StampMark({super.key, required this.order, required this.size});
@@ -18,6 +22,16 @@ class StampMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tilt = [-0.12, 0.08, -0.05, 0.14, -0.09][order % 5];
+    // 絵は黒1色なので、srcIn で朱色に塗りかえる
+    final picture = Image.asset(
+      stampImagePath(order),
+      width: size * 0.46,
+      height: size * 0.46,
+      color: AppColors.shu,
+      colorBlendMode: BlendMode.srcIn,
+      errorBuilder: (_, _, _) => Text(_kanjiNumber(order),
+          style: TextStyle(fontSize: size * 0.34, color: AppColors.shu, fontWeight: FontWeight.w900, height: 1.1)),
+    );
     return Transform.rotate(
       angle: tilt,
       child: Container(
@@ -36,9 +50,9 @@ class StampMark extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text('枚方宿', style: TextStyle(fontSize: size * 0.13, color: AppColors.shu, fontWeight: FontWeight.w700)),
-              Text(_kanjiNumber(order),
-                  style: TextStyle(fontSize: size * 0.34, color: AppColors.shu, fontWeight: FontWeight.w900, height: 1.1)),
+              picture,
+              Text('枚方宿・${_kanjiNumber(order)}',
+                  style: TextStyle(fontSize: size * 0.08, color: AppColors.shu, fontWeight: FontWeight.w700, height: 1.3)),
             ],
           ),
         ),
