@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../models/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/mascot.dart';
 import 'shukuba_screen.dart';
 import 'stamp_get_screen.dart';
 
@@ -174,8 +175,18 @@ class _QuizBodyState extends State<_QuizBody> {
                 children: [
                   _QuestionCard(quiz: quiz),
                   const SizedBox(height: 8),
-                  const Text('答えは、次の地点のまわりにあります。',
-                      textAlign: TextAlign.center, style: TextStyle(fontSize: 16, color: AppColors.inkSoft)),
+                  // がんばる顔の少年が、答えのありかを教える
+                  const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Mascot(face: MascotFace.ganbaru, size: 44),
+                      SizedBox(width: 8),
+                      Flexible(
+                        child: Text('答えは、次の地点のまわりにあります。',
+                            style: TextStyle(fontSize: 16, color: AppColors.inkSoft)),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 12),
                   for (var i = 0; i < quiz.options.length; i++) ...[
                     _OptionButton(
@@ -221,7 +232,10 @@ class _QuizBodyState extends State<_QuizBody> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('残念、不正解でした。', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+            const _FaceTitle(
+              face: MascotFace.surprised,
+              title: Text('残念、不正解でした。', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+            ),
             const SizedBox(height: 8),
             Text('正解は「${quiz.correctAnswer}」です。', style: const TextStyle(fontSize: 20)),
             const SizedBox(height: 8),
@@ -260,7 +274,10 @@ class _QuizBodyState extends State<_QuizBody> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('正解です！', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.gold)),
+          const _FaceTitle(
+            face: MascotFace.wink,
+            title: Text('正解です！', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.gold)),
+          ),
           const SizedBox(height: 8),
           const Text('次の地点のお店から、クーポンを1つ選んでください。', style: TextStyle(fontSize: 20)),
           const SizedBox(height: 16),
@@ -277,6 +294,25 @@ class _QuizBodyState extends State<_QuizBody> {
             ],
         ],
       ),
+    );
+  }
+}
+
+// 答えたあとの見出し。左に少年の顔（正解はウインク、不正解はびっくり）
+class _FaceTitle extends StatelessWidget {
+  const _FaceTitle({required this.face, required this.title});
+
+  final MascotFace face;
+  final Widget title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Mascot(face: face, size: 64),
+        const SizedBox(width: 10),
+        Expanded(child: title),
+      ],
     );
   }
 }

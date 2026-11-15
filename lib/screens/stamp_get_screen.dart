@@ -6,6 +6,7 @@ import '../models/app_state.dart';
 import '../models/route_guide.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/mascot.dart';
 import '../widgets/stamp_mark.dart';
 import 'shukuba_screen.dart';
 
@@ -67,7 +68,12 @@ class StampGetScreen extends StatelessWidget {
                       const SizedBox(height: 6),
                       const _OrnamentDivider(),
                       const SizedBox(height: 14),
-                      _MessageCard(message: message, subMessage: subMessage),
+                      _MessageCard(
+                        message: message,
+                        subMessage: subMessage,
+                        // 全部そろったときはウインク、それ以外はにっこり
+                        face: appState.allStamped ? MascotFace.wink : MascotFace.smile,
+                      ),
                       const SizedBox(height: 20),
                       // 全部そろったら、宿場印を受け取るボタンを一番上に出す。
                       // 順番どおりに回らず、クイズのある地点で最後になった人のために「クイズに進む」も残す
@@ -186,10 +192,11 @@ class _OrnamentDivider extends StatelessWidget {
 }
 
 class _MessageCard extends StatelessWidget {
-  const _MessageCard({required this.message, required this.subMessage});
+  const _MessageCard({required this.message, required this.subMessage, required this.face});
 
   final String message;
   final String? subMessage;
+  final MascotFace face;
 
   @override
   Widget build(BuildContext context) {
@@ -202,7 +209,7 @@ class _MessageCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.directions_walk, color: AppColors.inkSoft, size: 30),
+          Mascot(face: face, size: 56),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

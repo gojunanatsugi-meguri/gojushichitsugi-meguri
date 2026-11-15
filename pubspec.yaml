@@ -75,6 +75,7 @@ flutter:
     - assets/shukuba/
     - assets/coupon/
     - assets/scenery/
+    - assets/mascot/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
