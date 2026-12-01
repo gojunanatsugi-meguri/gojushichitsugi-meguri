@@ -15,7 +15,7 @@ void main() {
   testWidgets('初めて起動しても、名前の入力はなく「はじめる」でそのままホームへ進む', (tester) async {
     await tester.pumpWidget(const GojushichitsugiApp());
 
-    expect(find.text('五十七次'), findsOneWidget);
+    expect(find.image(const AssetImage('assets/images/title_logo.png')), findsOneWidget);
     expect(find.text('0/5'), findsOneWidget);
 
     await startApp(tester);
@@ -46,6 +46,19 @@ void main() {
     // はみ出しがあると、ここで例外として報告される
     expect(tester.takeException(), isNull);
     expect(find.text('はじめる'), findsOneWidget);
+  });
+
+  testWidgets('動きを減らす設定のときは、ロゴとキャッチコピーを最初から出す', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+
+    await tester.pumpWidget(const GojushichitsugiApp());
+    for (final target in [find.byType(Image), find.textContaining('街を巡って')]) {
+      final fade = tester.widget<FadeTransition>(
+          find.ancestor(of: target, matching: find.byType(FadeTransition)).first);
+      expect(fade.opacity.value, 1);
+    }
   });
 
   testWidgets('「使い方」でめぐりの流れが表示される', (tester) async {

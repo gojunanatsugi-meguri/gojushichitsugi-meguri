@@ -69,6 +69,18 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  assets:
+    - assets/images/
+    # 同梱しているフォントのライセンス（アプリと一緒に配る必要がある）
+    - assets/fonts/ShipporiMincho-OFL.txt
+
+  # よく使う文字（JIS第1水準まで）だけに絞った「しっぽり明朝」
+  fonts:
+    - family: Shippori Mincho
+      fonts:
+        - asset: assets/fonts/ShipporiMincho-SemiBold.ttf
+          weight: 600
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
