@@ -145,7 +145,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     return _Item(
       icon: Icons.directions_walk,
       title: '歩数',
-      subtitle: '今日の歩数：${_withComma(appState.stepCount)}歩',
+      subtitle: '今日の歩数：${_withComma(appState.todaySteps)}歩',
       note: '歩数が0のままの場合は次の手順で許可してください。',
       action: _NumberedSteps(howTo),
     );

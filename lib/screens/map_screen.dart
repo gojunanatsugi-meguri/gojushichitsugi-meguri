@@ -355,7 +355,7 @@ class _MapScreenState extends State<MapScreen> {
                                 targetId: target?.id,
                                 onSelect: _select,
                                 openWidth: listWidth,
-                                steps: appState.stepCount,
+                                steps: appState.todaySteps,
                               ),
                             ),
                           ],

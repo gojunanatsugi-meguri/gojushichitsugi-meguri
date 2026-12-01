@@ -38,9 +38,12 @@ class AppState extends ChangeNotifier {
     currentTabIndex = index;
     notifyListeners();
   }
+  // 始めた日時からの累計の歩数。今日の歩数は todaySteps を使う
   int get stepCount => (distanceKm / 0.00075).round();
   // デモ用の暫定値。実際は Health 連携プラグインから取得した歩数を距離に換算する
   double distanceKm = 0;
+  // 今日（0時から今まで）の歩数
+  int todaySteps = 0;
   DateTime startedAt = DateTime.now();
   // 地点ID → スタンプを獲得した日時。日時は、あとでサーバー側で
   // 「移動時間が短すぎないか」などを確かめるときに使えるよう残している
@@ -66,9 +69,12 @@ class AppState extends ChangeNotifier {
   // null のとき（テストなど）は読まない。テスト環境にはヘルスケアがないため
   final Future<double> Function(DateTime since)? readDistanceKm;
 
+  // 今日の歩数を読む処理。readDistanceKm と同じく、null のときは読まない
+  final Future<int> Function()? readTodaySteps;
+
   bool _disposed = false;
 
-  AppState({this.store, this.readDistanceKm}) {
+  AppState({this.store, this.readDistanceKm, this.readTodaySteps}) {
     final saved = store?.load();
     if (saved != null) _restore(saved);
     final name = store?.loadPlayerName()?.trim();
@@ -124,7 +130,30 @@ class AppState extends ChangeNotifier {
   }
 
   // アプリの起動時と、アプリに戻ってきたときに main.dart から呼ぶ
+  // 累計と今日の歩数は別々に読み、片方が失敗しても、もう片方は更新する。
+  // 許可の画面が重ならないよう、同時ではなく順番に読む
   Future<void> refreshSteps() async {
+    await _refreshDistance();
+    if (_disposed) return;
+    await _refreshTodaySteps();
+  }
+
+  Future<void> _refreshTodaySteps() async {
+    final read = readTodaySteps;
+    if (read == null) return;
+    final int steps;
+    try {
+      steps = await read();
+    } catch (_) {
+      // 読めないときは、今の歩数のままにする
+      return;
+    }
+    if (_disposed) return;
+    todaySteps = steps;
+    notifyListeners();
+  }
+
+  Future<void> _refreshDistance() async {
     final read = readDistanceKm;
     if (read == null) return;
     final double km;
