@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../models/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'shukuba_screen.dart';
 import 'stamp_get_screen.dart';
 
 // 回答結果は AppState に地点ごとに記録する。この画面は IndexedStack で
@@ -127,14 +128,28 @@ class _QuizBodyState extends State<_QuizBody> {
           children: [
             _TopBar(checkpoint: cp),
             const SizedBox(height: 8),
-            // 宿場印との引き換え画面ができるまでは、達成したことだけを伝える
+            // 全部そろったら、宿場印の画面へ進めるようにする
             if (appState.allStamped) ...[
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(12)),
-                child: const Text('全地点のスタンプがそろいました！\n宿場印と引き換えられます。',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text('全地点のスタンプがそろいました！\n宿場印を手に入れました。',
+                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white)),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: AppColors.ink),
+                      onPressed: () => ShukubaScreen.open(context, celebrate: true),
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 14),
+                        child: Text('宿場印を見る', style: TextStyle(fontSize: 20)),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
             ],

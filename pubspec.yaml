@@ -73,6 +73,11 @@ flutter:
     - assets/images/
     # 同梱しているフォントのライセンス（アプリと一緒に配る必要がある）
     - assets/fonts/ShipporiMincho-OFL.txt
+    # 線画は黒1色・背景透明。色はアプリ側で付ける（スタンプは朱色、宿場印は位の色）
+    - assets/stamps/
+    - assets/shukuba/
+    - assets/coupon/
+    - assets/scenery/
 
   # よく使う文字（JIS第1水準まで）だけに絞った「しっぽり明朝」
   fonts:

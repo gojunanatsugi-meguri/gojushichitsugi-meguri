@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import '../models/app_state.dart';
 import '../models/route_guide.dart';
 import '../theme.dart';
+import '../widgets/shukuba_seal.dart';
 import '../widgets/stamp_mark.dart';
+import 'shukuba_screen.dart';
 
 // スタンプ帳。地点ごとのスタンプを図鑑のように並べ、まだのものは空き枠で見せる
 class HomeScreen extends StatelessWidget {
@@ -431,8 +433,8 @@ class _DetailRow extends StatelessWidget {
   }
 }
 
-// 宿場印のカード。全部の地点のスタンプがそろうと開く。
-// 色（銅・銀・金）を位によって変えるのは、宿場印の画面で作る予定
+// 宿場印のカード。全部の地点のスタンプがそろうと開き、押すと宿場印の画面に進む。
+// 印の色は位の色（shukuba_seal.dart）
 class _ShukubaCard extends StatelessWidget {
   const _ShukubaCard({required this.completed, required this.rank});
 
@@ -441,41 +443,50 @@ class _ShukubaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: completed ? Colors.white : Colors.white.withValues(alpha: 0.6),
+    return Material(
+      color: completed ? Colors.white : Colors.white.withValues(alpha: 0.6),
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: completed ? AppColors.gold : AppColors.line, width: completed ? 2 : 1),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: completed ? rank.color : AppColors.paper,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: completed ? rank.color : AppColors.line, width: 2),
-            ),
-            child: completed
-                ? const Text('枚方', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900))
-                : const Icon(Icons.lock_outline, color: AppColors.inkSoft),
+        // まだそろっていないときは押せない
+        onTap: completed ? () => ShukubaScreen.open(context) : null,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: completed ? AppColors.gold : AppColors.line, width: completed ? 2 : 1),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('枚方宿の宿場印', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 2),
-                Text(completed ? '${rank.label}の位で手に入れました' : 'スタンプを全部集めると手に入ります',
-                    style: const TextStyle(color: AppColors.inkSoft)),
-              ],
-            ),
+          child: Row(
+            children: [
+              completed
+                  ? ShukubaSeal(color: rank.color, size: 64)
+                  : Container(
+                      width: 64,
+                      height: 64,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.paper,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: AppColors.line, width: 2),
+                      ),
+                      child: const Icon(Icons.lock_outline, color: AppColors.inkSoft),
+                    ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('枚方宿の宿場印', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 2),
+                    Text(completed ? '今の位：${rank.label}（押すと詳しく見られます）' : 'スタンプを全部集めると手に入ります',
+                        style: const TextStyle(color: AppColors.inkSoft)),
+                  ],
+                ),
+              ),
+              if (completed) const Icon(Icons.chevron_right, color: AppColors.inkSoft),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

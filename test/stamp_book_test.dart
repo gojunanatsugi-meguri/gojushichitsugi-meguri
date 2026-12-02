@@ -47,7 +47,7 @@ void main() {
     await openStampBook(tester);
 
     expect(find.text('？'), findsNWidgets(4));
-    expect(find.text('壱'), findsOneWidget);
+    expect(find.text('枚方宿・壱'), findsOneWidget);
 
     await tester.tap(find.text('No.01'));
     await tester.pumpAndSettle();
@@ -93,7 +93,7 @@ void main() {
       find.descendant(of: find.byType(StampPress), matching: find.byType(Opacity)),
     );
     expect(opacity.opacity, 1);
-    expect(find.text('壱'), findsOneWidget);
+    expect(find.text('枚方宿・壱'), findsOneWidget);
     expect(find.text('スタンプ獲得！'), findsOneWidget);
     expect(find.text('枚方凍氷'), findsOneWidget);
 

@@ -94,6 +94,7 @@ void main() {
     await tester.tap(find.text('使う'));
     await tester.pumpAndSettle();
     expect(find.textContaining('使用済み（'), findsOneWidget);
+    expect(find.text('使用済'), findsOneWidget); // 引換券に押された判子
     expect(find.text('このクーポンを使う'), findsNothing);
   });
 }
