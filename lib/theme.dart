@@ -14,6 +14,14 @@ class AppColors {
   static const indigoDeep = Color(0xFF1F3550);
 }
 
+// 筆文字が入っていない端末でも、明朝の太字で和の雰囲気を出す（スタート画面・スタンプ獲得画面など）
+const minchoStyle = TextStyle(
+  fontFamily: 'Hiragino Mincho ProN',
+  fontFamilyFallback: ['Yu Mincho', 'Noto Serif JP', 'serif'],
+  fontWeight: FontWeight.w900,
+  color: AppColors.ink,
+);
+
 final appTheme = ThemeData(
   scaffoldBackgroundColor: AppColors.paper,
   colorScheme: ColorScheme.fromSeed(
@@ -23,5 +31,10 @@ final appTheme = ThemeData(
   textTheme: const TextTheme(
     headlineMedium: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink),
   ),
+  // ボタンは丸めずに、角を少しだけ丸めた四角にそろえる（QR読取・クイズの「ヒント」などと同じ形）
+  filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(shape: _buttonShape)),
+  outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(shape: _buttonShape)),
   useMaterial3: true,
 );
+
+final _buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));

@@ -38,9 +38,13 @@ class AppState extends ChangeNotifier {
     currentTabIndex = index;
     notifyListeners();
   }
+  // 始めた日時からの累計の歩数。今日の歩数は todaySteps を使う
   int get stepCount => (distanceKm / 0.00075).round();
   // デモ用の暫定値。実際は Health 連携プラグインから取得した歩数を距離に換算する
   double distanceKm = 0;
+  // 今日（0時から今まで）の歩数
+  int todaySteps = 0;
+  DateTime startedAt = DateTime.now();
   // 地点ID → スタンプを獲得した日時。日時は、あとでサーバー側で
   // 「移動時間が短すぎないか」などを確かめるときに使えるよう残している
   final Map<String, DateTime> stampedAt = {};
@@ -49,6 +53,9 @@ class AppState extends ChangeNotifier {
   final Map<String, bool> quizResults = {};
   // 地点ID（正解したクイズ）→ 選んだ店ID。1問につきクーポンは1店だけ
   final Map<String, String> couponChoices = {};
+  // 店ID → クーポンを使った日時。一度使ったクーポンは元に戻らない。
+  // 日時は、店員さんが「いつ使ったか」を画面で確かめられるように残している
+  final Map<String, DateTime> couponUsedAt = {};
 
   // 進み具合の保存先。null のとき（テストなど）は保存しない
   final ProgressStore? store;
@@ -60,15 +67,25 @@ class AppState extends ChangeNotifier {
 
   // 歩数から距離(km)を読む処理（main.dart から HealthService を渡す）。
   // null のとき（テストなど）は読まない。テスト環境にはヘルスケアがないため
-  final Future<double> Function()? readDistanceKm;
+  final Future<double> Function(DateTime since)? readDistanceKm;
+
+  // 今日の歩数を読む処理。readDistanceKm と同じく、null のときは読まない
+  final Future<int> Function()? readTodaySteps;
 
   bool _disposed = false;
 
-  AppState({this.store, this.readDistanceKm}) {
+  AppState({this.store, this.readDistanceKm, this.readTodaySteps}) {
     final saved = store?.load();
     if (saved != null) _restore(saved);
     final name = store?.loadPlayerName()?.trim();
     if (name != null && name.isNotEmpty) playerName = name;
+
+    final savedStart = store?.loadStartedAt();
+    if (savedStart != null) {
+      startedAt = savedStart;            // 2回目以降：保存してある日時を使う
+    } else {
+      store?.saveStartedAt(startedAt);   // 初回：今の日時を保存する
+    }
   }
 
   @override
@@ -92,6 +109,11 @@ class AppState extends ChangeNotifier {
 
   bool get allStamped => checkpoints.every((c) => stampedAt.containsKey(c.id));
 
+  // 宿場印を手に入れた日時 ＝ 最後のスタンプを押した日時。まだそろっていなければ null。
+  // スタンプの日時から決まるので、別に保存しなくてよい
+  DateTime? get shukubaObtainedAt =>
+      allStamped && stampedAt.isNotEmpty ? stampedAt.values.reduce((a, b) => a.isAfter(b) ? a : b) : null;
+
   List<Checkpoint> get unstampedCheckpoints => checkpoints.where((c) => !stampedAt.containsKey(c.id)).toList();
 
   List<Shop> get obtainedCoupons => couponChoices.values.map(findShopById).whereType<Shop>().toList();
@@ -104,6 +126,9 @@ class AppState extends ChangeNotifier {
     return current;
   }
 
+  // 次の位。いちばん上の位なら null
+  Rank? get nextRank => ranks.where((r) => r.minKm > distanceKm).firstOrNull;
+
   double get rankProgress => (distanceKm / 550 * 100).clamp(0, 100);
 
   void addDemoDistance(double km) {
@@ -113,12 +138,35 @@ class AppState extends ChangeNotifier {
   }
 
   // アプリの起動時と、アプリに戻ってきたときに main.dart から呼ぶ
+  // 累計と今日の歩数は別々に読み、片方が失敗しても、もう片方は更新する。
+  // 許可の画面が重ならないよう、同時ではなく順番に読む
   Future<void> refreshSteps() async {
+    await _refreshDistance();
+    if (_disposed) return;
+    await _refreshTodaySteps();
+  }
+
+  Future<void> _refreshTodaySteps() async {
+    final read = readTodaySteps;
+    if (read == null) return;
+    final int steps;
+    try {
+      steps = await read();
+    } catch (_) {
+      // 読めないときは、今の歩数のままにする
+      return;
+    }
+    if (_disposed) return;
+    todaySteps = steps;
+    notifyListeners();
+  }
+
+  Future<void> _refreshDistance() async {
     final read = readDistanceKm;
     if (read == null) return;
     final double km;
     try {
-      km = await read();
+      km = await read(startedAt);
     } catch (_) {
       // ヘルスケア（Android はヘルスコネクト）が使えない端末でも落ちないよう、今の距離のままにする
       return;
@@ -165,11 +213,22 @@ class AppState extends ChangeNotifier {
     _changed();
   }
 
+  bool isCouponUsed(String shopId) => couponUsedAt.containsKey(shopId);
+
+  // お店でクーポンを使ったときに呼ぶ。持っていないクーポンや、使用済みのクーポンは使えない
+  void useCoupon(String shopId, {DateTime? now}) {
+    if (!couponChoices.containsValue(shopId)) return;
+    if (isCouponUsed(shopId)) return;
+    couponUsedAt[shopId] = now ?? DateTime.now();
+    _changed();
+  }
+
   // 開発用：めぐりの進み具合を最初からにする
   void resetProgress() {
     stampedAt.clear();
     quizResults.clear();
     couponChoices.clear();
+    couponUsedAt.clear();
     lastScannedCheckpointId = null;
     _changed();
   }
@@ -184,6 +243,7 @@ class AppState extends ChangeNotifier {
         'lastScannedCheckpointId': lastScannedCheckpointId,
         'quizResults': quizResults,
         'couponChoices': couponChoices,
+        'couponUsedAt': couponUsedAt.map((k, v) => MapEntry(k, v.toIso8601String())),
       };
 
   // 地点やクイズのデータが変わって、保存済みのIDが存在しなくなっていても落ちないよう、
@@ -213,6 +273,14 @@ class AppState extends ChangeNotifier {
         if (quizResults['${e.key}'] == true && findShopById('${e.value}') != null) {
           couponChoices['${e.key}'] = '${e.value}';
         }
+      }
+    }
+    // 持っているクーポンの使用記録だけを読み込む
+    final used = json['couponUsedAt'];
+    if (used is Map) {
+      for (final e in used.entries) {
+        final at = DateTime.tryParse('${e.value}');
+        if (couponChoices.containsValue('${e.key}') && at != null) couponUsedAt['${e.key}'] = at;
       }
     }
   }

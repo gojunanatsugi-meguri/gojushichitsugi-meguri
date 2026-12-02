@@ -14,23 +14,29 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   runApp(GojushichitsugiApp(
     store: await createProgressStore(prefs),
-    readDistanceKm: HealthService.getTodayDistanceKm,
+    readDistanceKm: HealthService.getDistanceKmSince,
+    readTodaySteps: HealthService.getTodaySteps,
   ));
 }
 
 class GojushichitsugiApp extends StatefulWidget {
-  // テストでは store・readDistanceKm を渡さず、保存も歩数の読み取りもしない状態で起動する
-  const GojushichitsugiApp({super.key, this.store, this.readDistanceKm});
+  // テストでは store・readDistanceKm・readTodaySteps を渡さず、保存も歩数の読み取りもしない状態で起動する
+  const GojushichitsugiApp({super.key, this.store, this.readDistanceKm, this.readTodaySteps});
 
   final ProgressStore? store;
-  final Future<double> Function()? readDistanceKm;
+  final Future<double> Function(DateTime since)? readDistanceKm;
+  final Future<int> Function()? readTodaySteps;
 
   @override
   State<GojushichitsugiApp> createState() => _GojushichitsugiAppState();
 }
 
 class _GojushichitsugiAppState extends State<GojushichitsugiApp> {
-  late final AppState _appState = AppState(store: widget.store, readDistanceKm: widget.readDistanceKm);
+  late final AppState _appState = AppState(
+    store: widget.store,
+    readDistanceKm: widget.readDistanceKm,
+    readTodaySteps: widget.readTodaySteps,
+  );
   // 散歩から戻ってアプリを開き直したときにも、歩数を読み直す
   late final AppLifecycleListener _lifecycle;
 

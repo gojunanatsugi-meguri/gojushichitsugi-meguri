@@ -23,11 +23,13 @@ class AppCard extends StatelessWidget {
 
 // 画面幅いっぱいの大きなボタン（65歳以上の利用者でも押しやすいように）
 class BigButton extends StatelessWidget {
-  const BigButton({super.key, required this.label, required this.onPressed, this.filled = false});
+  const BigButton({super.key, required this.label, required this.onPressed, this.filled = false, this.background});
 
   final String label;
   final VoidCallback? onPressed;
   final bool filled;
+  // 枠線だけのボタンの背景色。null なら透明（後ろに模様がある画面では白などにして、透けないようにする）
+  final Color? background;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +39,11 @@ class BigButton extends StatelessWidget {
     );
     return SizedBox(
       width: double.infinity,
-      child: filled ? FilledButton(onPressed: onPressed, child: text) : OutlinedButton(onPressed: onPressed, child: text),
+      child: filled ? FilledButton(onPressed: onPressed, child: text) : OutlinedButton(
+              onPressed: onPressed,
+              style: background == null ? null : OutlinedButton.styleFrom(backgroundColor: background),
+              child: text,
+            ),
     );
   }
 }
