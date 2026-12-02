@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/app_state.dart';
@@ -139,7 +140,23 @@ class _RankCard extends StatelessWidget {
             child: Text(rank.label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
           ),
           const SizedBox(height: 10),
-          Text('これまで ${appState.distanceKm}km 歩きました（全550km中）'),
+          // 累計の歩数は数字だけを大きく太くして目立たせる（けた数が増えても1行に収める）
+          const Text('これまでの歩数', style: TextStyle(fontSize: 14, color: AppColors.inkSoft)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text.rich(
+              TextSpan(
+                style: const TextStyle(fontSize: 16, color: AppColors.inkSoft),
+                children: [
+                  TextSpan(
+                    text: _withComma(appState.stepCount),
+                    style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w700, color: AppColors.indigoDeep),
+                  ),
+                  const TextSpan(text: ' 歩'),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: 10),
           ClipRRect(
             borderRadius: BorderRadius.circular(999),
@@ -150,31 +167,45 @@ class _RankCard extends StatelessWidget {
               color: AppColors.gold,
             ),
           ),
-          const SizedBox(height: 10),
-          const Text('歩数と連動して自動で増える予定（現在はデモ用ボタン）',
-              style: TextStyle(fontSize: 12, color: AppColors.inkSoft)),
-          const SizedBox(height: 12),
-          // 画面が狭いときは2段に折り返す
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 10,
-            runSpacing: 8,
+          const SizedBox(height: 6),
+          // バーの左端に歩いた距離、右端にゴールの距離を置く
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              OutlinedButton(
-                onPressed: () => appState.addDemoDistance(10),
-                child: const Text('+10km（デモ）'),
-              ),
-              OutlinedButton(
-                onPressed: () => appState.addDemoDistance(50),
-                child: const Text('+50km（デモ）'),
-              ),
+              Text('${appState.distanceKm.toStringAsFixed(1)}km',
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.ink)),
+              const Text('550km', style: TextStyle(fontSize: 14, color: AppColors.inkSoft)),
             ],
           ),
+          // 位が上がる様子を確かめるためのボタン。デバッグ実行のときだけ出す
+          if (kDebugMode) ...[
+            const SizedBox(height: 12),
+            // 画面が狭いときは2段に折り返す
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 10,
+              runSpacing: 8,
+              children: [
+                OutlinedButton(
+                  onPressed: () => appState.addDemoDistance(10),
+                  child: const Text('+10km（デモ）'),
+                ),
+                OutlinedButton(
+                  onPressed: () => appState.addDemoDistance(50),
+                  child: const Text('+50km（デモ）'),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
   }
 }
+
+// 12345 → 12,345
+String _withComma(int n) =>
+    n.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
 
 String _dateLabel(DateTime d) => '${d.month}月${d.day}日';
 
