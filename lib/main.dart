@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'models/app_state.dart';
+import 'models/meguri_loader.dart';
 import 'screens/start_screen.dart';
 import 'services/health_service.dart';
 import 'services/progress_store.dart';
@@ -12,8 +13,13 @@ Future<void> main() async {
   // runApp より前にプラグイン（SharedPreferences）を使うために必要
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
+  // この中で Firebase を起動し、匿名ログインする
+  final store = await createProgressStore(prefs);
+  // 地点・店データを Firestore から読む。Firebase の起動より後でないと読めないので、この順番にする
+  // 読めなければ直書きデータのまま動く（最大5秒で打ち切る）
+  await loadMeguriData();
   runApp(GojushichitsugiApp(
-    store: await createProgressStore(prefs),
+    store: store,
     readDistanceKm: HealthService.getDistanceKmSince,
     readTodaySteps: HealthService.getTodaySteps,
   ));
