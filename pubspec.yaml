@@ -78,7 +78,6 @@ flutter:
     - assets/shukuba/
     - assets/coupon/
     - assets/scenery/
-    - assets/mascot/
 
   # よく使う文字（JIS第1水準まで）だけに絞った「しっぽり明朝」
   fonts:
