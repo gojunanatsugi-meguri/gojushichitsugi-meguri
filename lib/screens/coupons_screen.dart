@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/app_state.dart';
 import '../theme.dart';
+import '../widgets/app_header.dart';
 import '../widgets/common.dart';
 
 class CouponsScreen extends StatelessWidget {
-  const CouponsScreen({super.key});
+  const CouponsScreen({super.key, this.showSettings = true});
+
+  // タイトル画面の「集めたもの」から開いたときは、設定ボタンを出さない
+  final bool showSettings;
 
   // 一度使うと元に戻せないので、押し間違いを防ぐために確認をはさむ
   Future<void> _confirmUse(BuildContext context, Shop shop) async {
@@ -32,7 +36,11 @@ class CouponsScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Text('獲得クーポン', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.ink)),
+            TitleWithSettings(
+              showSettings: showSettings,
+              child: const Text('獲得クーポン',
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.ink)),
+            ),
             const SizedBox(height: 4),
             const Text('お店で「このクーポンを使う」を押して、この画面をお店の方に見せてください。',
                 style: TextStyle(color: AppColors.inkSoft)),

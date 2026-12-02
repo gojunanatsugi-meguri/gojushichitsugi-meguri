@@ -5,12 +5,17 @@ import 'package:provider/provider.dart';
 import '../models/app_state.dart';
 import '../theme.dart';
 import '../widgets/how_to_sheet.dart';
+import 'start_screen.dart';
 
 // 設定画面。高齢の方が困ったときに見る場所なので、操作する項目は増やさず
 // 「使い方」「位置情報・歩数の状態」「アプリについて」だけを置く。
 // ログイン機能ができたら、ここに「アカウント」を足す
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.showBackToTitle = false});
+
+  // アプリの中から開いたときは true にして「タイトル画面に戻る」を出す。
+  // タイトル画面から開いたときは、戻ればタイトルなので出さない
+  final bool showBackToTitle;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -74,6 +79,24 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     await _checkLocation();
   }
 
+  // 押し間違いでアプリの中から出てしまわないよう、「はい」「いいえ」で確かめてから戻る。
+  // 戻るときは開いていた画面をすべて閉じて、タイトル画面だけにする（記録はそのまま）
+  Future<void> _backToTitle() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('タイトル画面に戻りますか？'),
+        content: const Text('スタンプやクーポンの記録は、そのまま残ります。', style: TextStyle(fontSize: 18)),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('いいえ', style: TextStyle(fontSize: 18))),
+          FilledButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('はい', style: TextStyle(fontSize: 18))),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const StartScreen()), (_) => false);
+  }
+
   @override
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
@@ -108,6 +131,10 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
             title: 'ライセンス',
             onTap: () => showLicensePage(context: context, applicationName: '五十七次めぐり'),
           ),
+          if (widget.showBackToTitle) ...[
+            const SizedBox(height: 24),
+            _Item(icon: Icons.home_outlined, title: 'タイトル画面に戻る', onTap: _backToTitle),
+          ],
         ],
       ),
     );

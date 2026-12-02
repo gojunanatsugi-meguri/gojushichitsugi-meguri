@@ -6,12 +6,12 @@ import 'package:provider/provider.dart';
 import '../models/app_state.dart';
 import '../theme.dart';
 import '../widgets/how_to_sheet.dart';
+import 'collection_screen.dart';
 import 'root_screen.dart';
 import 'settings_screen.dart';
 
 // 画面の番号（AppState.goToTab の番号。ホームは地図の画面）
 const _tabHome = 4;
-const _tabCoupons = 3;
 
 // 端末に明朝体がなくてもゴシック体にならないよう、アプリに入れた「しっぽり明朝」を使う。
 // 入れてある太さは w600 だけなので、太さもそれに合わせる
@@ -89,7 +89,9 @@ class StartScreen extends StatelessWidget {
                       child: _SubButton(
                         icon: Icons.menu_book,
                         label: '集めたもの',
-                        onPressed: () => _open(context, _tabCoupons),
+                        // アプリの中には入らず、タイトルの上に重ねて開く（戻るとタイトルに戻る）
+                        onPressed: () => Navigator.of(context)
+                            .push(MaterialPageRoute(builder: (_) => const CollectionScreen())),
                       ),
                     ),
                     Container(width: 1, height: 24, color: AppColors.inkSoft.withValues(alpha: 0.4)),

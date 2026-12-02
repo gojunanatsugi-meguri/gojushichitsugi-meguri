@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/app_state.dart';
 import '../theme.dart';
+import '../widgets/app_header.dart';
 import '../widgets/common.dart';
 import 'stamp_get_screen.dart';
 
@@ -23,7 +24,9 @@ class QuizScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Text('クイズ', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppColors.ink)),
+            const TitleWithSettings(
+              child: Text('クイズ', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppColors.ink)),
+            ),
             const SizedBox(height: 16),
             AppCard(
               child: Column(
@@ -127,13 +130,13 @@ class _QuizBodyState extends State<_QuizBody> {
           children: [
             _TopBar(checkpoint: cp),
             const SizedBox(height: 8),
-            // 宿場印との引き換え画面ができるまでは、達成したことだけを伝える
+            // 全地点のスタンプがそろったら、宿場印を獲得したことを伝える（引き換えの作業はない）
             if (appState.allStamped) ...[
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(12)),
-                child: const Text('全地点のスタンプがそろいました！\n宿場印と引き換えられます。',
+                child: const Text('全地点のスタンプがそろいました！\n枚方宿の宿場印を獲得しました。',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white)),
               ),
               const SizedBox(height: 16),
@@ -266,7 +269,7 @@ class _QuizBodyState extends State<_QuizBody> {
   }
 }
 
-// 上の帯。左に「何番目の地点のクイズか」を出す（右上は設定ボタンの場所なので空けておく）
+// 上の帯。左に「何番目の地点のクイズか」、右に設定ボタンを出す
 class _TopBar extends StatelessWidget {
   const _TopBar({required this.checkpoint});
 
@@ -275,7 +278,8 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(0, 14, 56, 8),
+      // 見出しと設定ボタンの位置は、スタンプ帳など、ほかのタブの画面とそろえる
+      padding: const EdgeInsets.fromLTRB(0, 20, 0, 0),
       child: Row(
         children: [
           Text('クイズ', style: minchoStyle.copyWith(fontSize: 26)),
@@ -286,6 +290,8 @@ class _TopBar extends StatelessWidget {
             child: Text('${checkpoint.order}/${checkpoints.length}',
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
           ),
+          const Spacer(),
+          const SettingsButton(),
         ],
       ),
     );

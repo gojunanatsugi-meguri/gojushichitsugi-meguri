@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../models/app_state.dart';
 import '../services/location_check.dart';
 import '../theme.dart';
+import '../widgets/app_header.dart';
 import '../widgets/common.dart';
 import 'test_qr_screen.dart';
 
@@ -217,11 +218,10 @@ class _ScanScreenState extends State<ScanScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // 右上は設定ボタン（root_screen.dart で重ねている）の場所なので空けておく
             const Padding(
-              padding: EdgeInsets.fromLTRB(20, 14, 72, 6),
-              child: Align(
-                alignment: Alignment.centerLeft,
+              // 見出しと設定ボタンの位置は、スタンプ帳など、ほかのタブの画面とそろえる
+              padding: EdgeInsets.fromLTRB(20, 20, 20, 0),
+              child: TitleWithSettings(
                 child: Text('QR読取', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.ink)),
               ),
             ),

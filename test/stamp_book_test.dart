@@ -105,7 +105,7 @@ void main() {
     expect(find.byType(StampPress), findsNothing);
   });
 
-  testWidgets('スタンプ獲得の画面の歯車から設定画面が開き、使い方・位置情報・歩数・情報の扱いを見られる', (tester) async {
+  testWidgets('スタンプ獲得の画面には設定ボタンがなく、スタンプ帳の歯車から設定画面が開いて、使い方・位置情報・歩数・情報の扱いを見られる', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -113,7 +113,12 @@ void main() {
     await tester.pumpWidget(const GojushichitsugiApp());
     await startApp(tester);
     await scanDemo(tester, '枚方凍氷');
+    // スタンプ獲得の画面は、スタンプを受け取ることに集中してもらうため設定ボタンを置かない
+    expect(find.text('クイズに進む'), findsOneWidget);
+    expect(find.byTooltip('設定'), findsNothing);
 
+    await tester.tap(find.byIcon(Icons.menu_book));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('設定'));
     await tester.pumpAndSettle();
     // 位置情報の状態はスマホに問い合わせるので、テストでは行があることだけを確かめる

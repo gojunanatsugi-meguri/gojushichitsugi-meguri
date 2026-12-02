@@ -4,11 +4,15 @@ import 'package:provider/provider.dart';
 import '../models/app_state.dart';
 import '../models/route_guide.dart';
 import '../theme.dart';
+import '../widgets/app_header.dart';
 import '../widgets/stamp_mark.dart';
 
 // スタンプ帳。地点ごとのスタンプを図鑑のように並べ、まだのものは空き枠で見せる
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.showSettings = true});
+
+  // タイトル画面の「集めたもの」から開いたときは、設定ボタンを出さない
+  final bool showSettings;
 
   void _showDetail(BuildContext context, AppState appState, Checkpoint cp) {
     showModalBottomSheet<void>(
@@ -31,8 +35,11 @@ class HomeScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Text('スタンプ帳',
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.ink)),
+            TitleWithSettings(
+              showSettings: showSettings,
+              child: const Text('スタンプ帳',
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.ink)),
+            ),
             const SizedBox(height: 4),
             const Text('枚方宿を歩いて、宿場印を集めよう。', style: TextStyle(color: AppColors.inkSoft)),
             const SizedBox(height: 16),
@@ -48,7 +55,7 @@ class HomeScreen extends StatelessWidget {
                 const Text('枚方宿', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                 const Spacer(),
                 Text('$stampedCount', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppColors.shu)),
-                Text(' / ${checkpoints.length} 収集', style: const TextStyle(fontSize: 16, color: AppColors.inkSoft)),
+                Text(' / ${checkpoints.length}', style: const TextStyle(fontSize: 16, color: AppColors.inkSoft)),
               ],
             ),
             const SizedBox(height: 6),
@@ -85,27 +92,6 @@ class HomeScreen extends StatelessWidget {
 
             // 宿場印。全部そろうと開く
             _ShukubaCard(completed: appState.allStamped, rank: rank),
-
-            const SizedBox(height: 16),
-
-            // ほかの宿場は、これから増える予定であることだけ見せる
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.line.withValues(alpha: 0.4),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Row(
-                children: [
-                  Icon(Icons.lock_outline, color: AppColors.inkSoft),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: Text('五十七次のほかの宿場（伏見宿・淀宿・守口宿など）は、これから追加予定です',
-                        style: TextStyle(color: AppColors.inkSoft)),
-                  ),
-                ],
-              ),
-            ),
           ],
         ),
       ),
