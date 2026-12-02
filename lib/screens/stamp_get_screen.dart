@@ -48,8 +48,8 @@ class StampGetScreen extends StatelessWidget {
           SafeArea(
             child: Column(
               children: [
-                // 右上の設定ボタン（root_screen.dart で重ねている）の分の空き
-                const SizedBox(height: 60),
+                // スタンプを獲得したことに集中してもらうため、この画面には設定ボタンを置かない
+                const SizedBox(height: 16),
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
@@ -79,17 +79,18 @@ class StampGetScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         if (onQuiz != null)
-                          BigButton(label: 'クイズに進む', onPressed: onQuiz)
+                          BigButton(label: 'クイズに進む', background: Colors.white, onPressed: onQuiz)
                         else
-                          BigButton(label: 'マップに戻る', onPressed: () => appState.goToTab(4)),
+                          BigButton(label: 'マップに戻る', background: Colors.white, onPressed: () => appState.goToTab(4)),
                       ] else if (onQuiz != null) ...[
                         BigButton(label: 'クイズに進む', filled: true, onPressed: onQuiz),
                         const SizedBox(height: 10),
-                        BigButton(label: 'マップに戻る', onPressed: () => appState.goToTab(4)),
+                        // 後ろの光の模様が透けないよう、枠線だけのボタンは白くする
+                        BigButton(label: 'マップに戻る', background: Colors.white, onPressed: () => appState.goToTab(4)),
                       ] else ...[
                         BigButton(label: 'マップに戻る', filled: true, onPressed: () => appState.goToTab(4)),
                         const SizedBox(height: 10),
-                        BigButton(label: 'スタンプ一覧を見る', onPressed: () => appState.goToTab(0)),
+                        BigButton(label: 'スタンプ一覧を見る', background: Colors.white, onPressed: () => appState.goToTab(0)),
                       ],
                     ],
                   ),

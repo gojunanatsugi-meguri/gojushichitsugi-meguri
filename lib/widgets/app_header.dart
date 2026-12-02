@@ -43,7 +43,8 @@ class AppHeader extends StatelessWidget {
   }
 }
 
-// 設定画面を開く歯車のボタン。高齢の方でも押しやすいよう、押せる範囲を広めにしている
+// 設定画面を開く歯車のボタン。高齢の方でも押しやすいよう、押せる範囲を広めにしている。
+// アプリの中で使うので、設定画面には「タイトル画面に戻る」を出す
 class SettingsButton extends StatelessWidget {
   const SettingsButton({super.key});
 
@@ -53,7 +54,27 @@ class SettingsButton extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       icon: const Icon(Icons.settings, color: AppColors.indigoDeep, size: 36),
       tooltip: '設定',
-      onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+      onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen(showBackToTitle: true))),
+    );
+  }
+}
+
+// 画面の見出しと、その右の設定ボタン。
+// 設定ボタンは画面の上に重ねず、見出しと一緒にスクロールさせる（中身と重ならないように）。
+// showSettings: false のとき（タイトル画面の「集めたもの」など）は見出しだけにする
+class TitleWithSettings extends StatelessWidget {
+  const TitleWithSettings({super.key, required this.child, this.showSettings = true});
+
+  final Widget child;
+  final bool showSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: child),
+        if (showSettings) const SettingsButton(),
+      ],
     );
   }
 }
