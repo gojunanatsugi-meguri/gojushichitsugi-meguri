@@ -109,6 +109,11 @@ class AppState extends ChangeNotifier {
 
   bool get allStamped => checkpoints.every((c) => stampedAt.containsKey(c.id));
 
+  // 宿場印を手に入れた日時 ＝ 最後のスタンプを押した日時。まだそろっていなければ null。
+  // スタンプの日時から決まるので、別に保存しなくてよい
+  DateTime? get shukubaObtainedAt =>
+      allStamped && stampedAt.isNotEmpty ? stampedAt.values.reduce((a, b) => a.isAfter(b) ? a : b) : null;
+
   List<Checkpoint> get unstampedCheckpoints => checkpoints.where((c) => !stampedAt.containsKey(c.id)).toList();
 
   List<Shop> get obtainedCoupons => couponChoices.values.map(findShopById).whereType<Shop>().toList();
@@ -120,6 +125,9 @@ class AppState extends ChangeNotifier {
     }
     return current;
   }
+
+  // 次の位。いちばん上の位なら null
+  Rank? get nextRank => ranks.where((r) => r.minKm > distanceKm).firstOrNull;
 
   double get rankProgress => (distanceKm / 550 * 100).clamp(0, 100);
 
