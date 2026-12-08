@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:health/health.dart';
 
 class HealthService {
@@ -10,10 +11,28 @@ class HealthService {
       await _health.configure();
       _configured = true;
     }
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      return _androidAuthorization ??= _authorizeAndroid().whenComplete(() {
+        _androidAuthorization = null;
+      });
+    }
     return _health.requestAuthorization(
       [HealthDataType.STEPS],
       permissions: [HealthDataAccess.READ],
     );
+  }
+
+  static Future<bool>? _androidAuthorization;
+  static bool _requestedAndroidSteps = false;
+
+  static Future<bool> _authorizeAndroid() async {
+    if (!await _health.isHealthConnectAvailable()) return false;
+    const types = [HealthDataType.STEPS];
+    const access = [HealthDataAccess.READ];
+    if (await _health.hasPermissions(types, permissions: access) == true) return true;
+    if (_requestedAndroidSteps) return false;
+    _requestedAndroidSteps = true;
+    return _health.requestAuthorization(types, permissions: access);
   }
 
   static DateTime _todayMidnight() {
