@@ -5,8 +5,8 @@ import 'package:provider/provider.dart';
 import '../models/app_state.dart';
 import '../models/route_guide.dart';
 import '../theme.dart';
-import '../widgets/common.dart';
 import '../widgets/stamp_mark.dart';
+import '../widgets/wa_parts.dart';
 import 'shukuba_screen.dart';
 
 // スタンプを獲得したときの画面（QRを読んだ直後に出る）。
@@ -43,8 +43,8 @@ class StampGetScreen extends StatelessWidget {
       backgroundColor: AppColors.paper,
       body: Stack(
         children: [
-          const Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _RaysPainter()))),
-          const Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _ConfettiPainter()))),
+          // 下地は青海波の模様（試作）。前は放射状の光と紙吹雪だった
+          const Positioned.fill(child: IgnorePointer(child: SeigaihaBackground())),
           SafeArea(
             child: Column(
               children: [
@@ -71,26 +71,26 @@ class StampGetScreen extends StatelessWidget {
                       const SizedBox(height: 20),
                       // 全部そろったら、宿場印を受け取るボタンを一番上に出す。
                       // 順番どおりに回らず、クイズのある地点で最後になった人のために「クイズに進む」も残す
+                      // ボタンは木札の形（試作）。いちばん押してほしいものを濃い木の色にする
                       if (appState.allStamped) ...[
-                        BigButton(
+                        WoodTagButton(
                           label: '宿場印を受け取る',
-                          filled: true,
+                          primary: true,
                           onPressed: () => ShukubaScreen.open(context, celebrate: true),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 14),
                         if (onQuiz != null)
-                          BigButton(label: 'クイズに進む', background: Colors.white, onPressed: onQuiz)
+                          WoodTagButton(label: 'クイズに進む', onPressed: onQuiz)
                         else
-                          BigButton(label: 'マップに戻る', background: Colors.white, onPressed: () => appState.goToTab(4)),
+                          WoodTagButton(label: 'マップに戻る', onPressed: () => appState.goToTab(4)),
                       ] else if (onQuiz != null) ...[
-                        BigButton(label: 'クイズに進む', filled: true, onPressed: onQuiz),
-                        const SizedBox(height: 10),
-                        // 後ろの光の模様が透けないよう、枠線だけのボタンは白くする
-                        BigButton(label: 'マップに戻る', background: Colors.white, onPressed: () => appState.goToTab(4)),
+                        WoodTagButton(label: 'クイズに進む', primary: true, onPressed: onQuiz),
+                        const SizedBox(height: 14),
+                        WoodTagButton(label: 'マップに戻る', onPressed: () => appState.goToTab(4)),
                       ] else ...[
-                        BigButton(label: 'マップに戻る', filled: true, onPressed: () => appState.goToTab(4)),
-                        const SizedBox(height: 10),
-                        BigButton(label: 'スタンプ一覧を見る', background: Colors.white, onPressed: () => appState.goToTab(0)),
+                        WoodTagButton(label: 'マップに戻る', primary: true, onPressed: () => appState.goToTab(4)),
+                        const SizedBox(height: 14),
+                        WoodTagButton(label: 'スタンプ一覧を見る', onPressed: () => appState.goToTab(0)),
                       ],
                     ],
                   ),
@@ -221,60 +221,4 @@ class _MessageCard extends StatelessWidget {
       ),
     );
   }
-}
-
-// スタンプの後ろから広がる放射状の光
-class _RaysPainter extends CustomPainter {
-  const _RaysPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // スタンプのあたり（上から3分の1くらい）を中心にする
-    final center = Offset(size.width / 2, size.height * 0.36);
-    final radius = size.longestSide;
-    const count = 28;
-    final paint = Paint()..color = Colors.white.withValues(alpha: 0.35);
-    for (var i = 0; i < count; i += 2) {
-      final a1 = 2 * math.pi * i / count;
-      final a2 = 2 * math.pi * (i + 1) / count;
-      canvas.drawPath(
-        Path()
-          ..moveTo(center.dx, center.dy)
-          ..lineTo(center.dx + radius * math.cos(a1), center.dy + radius * math.sin(a1))
-          ..lineTo(center.dx + radius * math.cos(a2), center.dy + radius * math.sin(a2))
-          ..close(),
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-// 金色の紙吹雪。毎回同じ場所に出るよう、位置は決めておく（画面の幅・高さに対する割合）
-class _ConfettiPainter extends CustomPainter {
-  const _ConfettiPainter();
-
-  static const _pieces = [
-    (0.08, 0.14, 7.0), (0.22, 0.09, 5.0), (0.86, 0.12, 8.0), (0.72, 0.20, 5.0),
-    (0.12, 0.30, 6.0), (0.92, 0.34, 6.0), (0.05, 0.46, 5.0), (0.95, 0.50, 7.0),
-    (0.18, 0.58, 4.0), (0.84, 0.62, 5.0), (0.30, 0.18, 4.0), (0.64, 0.08, 6.0),
-    (0.10, 0.72, 5.0), (0.90, 0.78, 4.0),
-  ];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = AppColors.gold.withValues(alpha: 0.75);
-    for (final (x, y, s) in _pieces) {
-      canvas.save();
-      canvas.translate(size.width * x, size.height * y);
-      canvas.rotate(math.pi / 4);
-      canvas.drawRect(Rect.fromCenter(center: Offset.zero, width: s, height: s), paint);
-      canvas.restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
