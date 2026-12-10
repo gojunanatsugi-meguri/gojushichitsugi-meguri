@@ -125,8 +125,8 @@ class _CouponCard extends StatelessWidget {
                     Positioned(
                       // 店名とクーポンの内容（真ん中）にかからないよう、右端に寄せる
                       right: 0,
-                      top: ticketHeight * 0.1,
-                      child: UsedHanko(size: ticketHeight * 0.8, animate: animateHanko),
+                      top: ticketHeight * 0.02,
+                      child: UsedHanko(size: ticketHeight * 0.95, animate: animateHanko),
                     ),
                 ],
               );
