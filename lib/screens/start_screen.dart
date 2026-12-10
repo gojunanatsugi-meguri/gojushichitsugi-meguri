@@ -349,7 +349,7 @@ class _Stats extends StatelessWidget {
                     const SizedBox(height: 4),
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(items[i].$3, style: _mincho.copyWith(fontSize: 22, height: 1.2)),
+                      child: Text(items[i].$3, style: waHeading.copyWith(fontSize: 22, height: 1.2)),
                     ),
                   ],
                 ),

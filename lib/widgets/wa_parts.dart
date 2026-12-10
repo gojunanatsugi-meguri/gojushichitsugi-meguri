@@ -15,6 +15,16 @@ const _waFallback = ['Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'No
 
 const waHeading = TextStyle(fontFamily: 'Reggae One', fontFamilyFallback: _waFallback, color: AppColors.ink);
 
+// 長い文章用の明朝（アプリ全体は Reggae One なので、読みやすさを優先したい説明文だけこれにする）
+const waBody = TextStyle(
+  fontFamily: 'Shippori Mincho',
+  fontFamilyFallback: ['Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'serif'],
+  fontWeight: FontWeight.w600,
+  fontSize: 18,
+  height: 1.6,
+  color: AppColors.ink,
+);
+
 // 画面の一番上の見出し（スタンプ帳・QR読取・クイズ・獲得クーポン）
 const waScreenTitle = TextStyle(
   fontFamily: 'Reggae One',

@@ -72,7 +72,7 @@ class ShukubaScreen extends StatelessWidget {
                 child: const Text(
                   '枚方宿の地点をすべてめぐった人だけがもらえる印です。'
                   '印の色は、歩いた距離で決まる「位」の色です。歩いて位が上がると、印の色も変わります。',
-                  style: TextStyle(fontSize: 18, height: 1.6),
+                  style: waBody,
                 ),
               ),
               const SizedBox(height: 16),
@@ -91,7 +91,7 @@ class ShukubaScreen extends StatelessWidget {
                     // 淀川を船が流れていく絵。船と船頭の内側は、カードの紙の色で塗る
                     RiverBoat(background: WashiCard.paper),
                     SizedBox(height: 8),
-                    Text(shukubaHistory, style: TextStyle(fontSize: 18, height: 1.6)),
+                    Text(shukubaHistory, style: waBody),
                   ],
                 ),
               ),

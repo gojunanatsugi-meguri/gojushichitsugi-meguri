@@ -314,7 +314,7 @@ class _PrivacyScreen extends StatelessWidget {
                   children: [
                     Text(title, style: minchoStyle.copyWith(fontSize: 18)),
                     const SizedBox(height: 4),
-                    Text(body, style: const TextStyle(fontSize: 16, height: 1.5, color: AppColors.ink)),
+                    Text(body, style: waBody.copyWith(fontSize: 16, height: 1.5)),
                   ],
                 ),
               ),

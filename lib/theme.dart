@@ -23,6 +23,10 @@ const minchoStyle = TextStyle(
 );
 
 final appTheme = ThemeData(
+  // アプリ全体の文字は、角ばった太い書体「Reggae One」（ないときは、しっぽり明朝 → 端末の明朝）。
+  // 長い文章（クイズの問題文・宿場印の説明・情報の扱いについて）は、それぞれの画面で明朝にしている
+  fontFamily: 'Reggae One',
+  fontFamilyFallback: const ['Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'serif'],
   scaffoldBackgroundColor: AppColors.paper,
   colorScheme: ColorScheme.fromSeed(
     seedColor: AppColors.indigo,
