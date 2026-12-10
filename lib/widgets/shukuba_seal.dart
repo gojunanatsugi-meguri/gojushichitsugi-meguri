@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme.dart';
-
-// 宿場印の見た目。地点のスタンプ（丸）と見分けがつくよう、四角い角印にする。
-// 色は位（ランク）の色。歩いて位が上がると、印の色も変わる。
-// 絵（assets/shukuba/seal.png）は黒1色なので、srcIn で位の色に塗りかえる
+// 宿場印は位の色で「枚方宿」と角枠だけを描く。
 class ShukubaSeal extends StatelessWidget {
   const ShukubaSeal({super.key, required this.color, required this.size});
 
@@ -14,65 +10,68 @@ class ShukubaSeal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Transform.rotate(
-      // 少し傾けて、手で押したように見せる
       angle: -0.06,
-      child: Image.asset(
-        'assets/shukuba/seal.png',
+      child: Container(
         width: size,
         height: size,
-        color: color,
-        colorBlendMode: BlendMode.srcIn,
-        // 絵が読めないときは、文字だけの印を出す
-        errorBuilder: (_, _, _) => _TextSeal(color: color, size: size),
-      ),
-    );
-  }
-}
-
-// 絵がないときの代わり。四角い枠に「枚方宿」の縦書き
-class _TextSeal extends StatelessWidget {
-  const _TextSeal({required this.color, required this.size});
-
-  final Color color;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final char = minchoStyle.copyWith(fontSize: size * 0.24, color: color, height: 1.05);
-    return Container(
-      width: size,
-      height: size,
-      padding: EdgeInsets.all(size * 0.04),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(size * 0.04),
-        border: Border.all(color: color, width: size * 0.05),
-      ),
-      child: Container(
+        padding: EdgeInsets.all(size * 0.06),
         decoration: BoxDecoration(
-          border: Border.all(color: color, width: size * 0.015),
+          border: Border.all(color: color, width: size * 0.03),
         ),
-        // 小さく出すとき（スタンプ帳のカード）にはみ出さないよう、枠に合わせて縮める
         child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // 縦書きの「枚方宿」
-              Text('枚', style: char),
-              Text('方', style: char),
-              Text('宿', style: char),
-              SizedBox(height: size * 0.02),
-              Text(
-                '五十七次めぐり',
-                style: TextStyle(fontSize: size * 0.07, color: color, fontWeight: FontWeight.w700),
-              ),
-            ],
+          // 元の600×600の印から、屋根と外枠を避けて上部の筆文字だけを表示。
+          child: SizedBox(
+            width: 470,
+            height: 156,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  left: -55,
+                  top: -34,
+                  width: 600,
+                  height: 600,
+                  child: ClipPath(
+                    clipper: const _LetteringClipper(),
+                    child: Image.asset(
+                      'assets/shukuba/seal.png',
+                      color: color,
+                      colorBlendMode: BlendMode.srcIn,
+                      semanticLabel: '枚方宿',
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+class _LetteringClipper extends CustomClipper<Path> {
+  const _LetteringClipper();
+
+  @override
+  Path getClip(Size size) => Path()
+    ..moveTo(45, 32)
+    ..lineTo(555, 32)
+    ..lineTo(555, 165)
+    ..lineTo(525, 165)
+    ..lineTo(525, 184)
+    ..lineTo(522, 189)
+    ..lineTo(506, 189)
+    ..lineTo(503, 186)
+    ..lineTo(473, 186)
+    ..lineTo(470, 188)
+    ..lineTo(440, 188)
+    ..lineTo(436, 190)
+    ..lineTo(45, 190)
+    ..close();
+
+  @override
+  bool shouldReclip(_LetteringClipper oldClipper) => false;
 }
 
 // 宿場印を手に入れた瞬間に、上から「ポン」と押される動き。

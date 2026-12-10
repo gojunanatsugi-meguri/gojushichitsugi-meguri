@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../services/progress_store.dart';
 import 'meguri_data.dart';
@@ -8,13 +9,19 @@ export 'meguri_data.dart';
 class Rank {
   final String key;
   final String label;
-  final Color color;
+  final Color _color;
+  final Color? androidAndWebColor;
+
+  Color get color => kIsWeb || defaultTargetPlatform == TargetPlatform.android
+      ? (androidAndWebColor ?? _color)
+      : _color;
   final double minKm;
 
   const Rank({
     required this.key,
     required this.label,
-    required this.color,
+    required this._color,
+    this.androidAndWebColor,
     required this.minKm,
   });
 }
@@ -23,8 +30,8 @@ class Rank {
 const List<Rank> ranks = [
   Rank(key: 'tabibito', label: '旅人', color: Color(0xFFB08D57), minKm: 0),
   Rank(key: 'hikyaku', label: '飛脚', color: Color(0xFF8C8C8C), minKm: 110),
-  Rank(key: 'tonya', label: '問屋', color: Color(0xFFC9A227), minKm: 220),
-  Rank(key: 'honjin', label: '本陣', color: Color(0xFFC9A227), minKm: 330),
+  Rank(key: 'tonya', label: '問屋', color: Color(0xFFC9A227), androidAndWebColor: Color(0xFF345B83), minKm: 220),
+  Rank(key: 'honjin', label: '本陣', color: Color(0xFFC9A227), androidAndWebColor: Color(0xFFB54735), minKm: 330),
   Rank(key: 'daimyo', label: '大名', color: Color(0xFFD4AF37), minKm: 440),
 ];
 
