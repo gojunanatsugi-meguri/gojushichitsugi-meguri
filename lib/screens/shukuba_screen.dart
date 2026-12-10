@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import '../models/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/river_boat.dart';
 import '../widgets/shukuba_seal.dart';
 
 // 枚方宿の説明文。
@@ -80,14 +79,9 @@ class ShukubaScreen extends StatelessWidget {
 
             _Section(
               title: '枚方宿について',
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // 淀川を船が流れていく絵
-                  RiverBoat(),
-                  SizedBox(height: 8),
-                  Text(shukubaHistory, style: TextStyle(fontSize: 18, height: 1.6)),
-                ],
+              child: const Text(
+                shukubaHistory,
+                style: TextStyle(fontSize: 18, height: 1.6),
               ),
             ),
             const SizedBox(height: 24),

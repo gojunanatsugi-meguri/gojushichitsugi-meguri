@@ -24,7 +24,7 @@ void main() {
     await startApp(tester);
     await openStampBook(tester);
 
-    expect(find.text('？'), findsNWidgets(5));
+    expect(find.byIcon(Icons.question_mark), findsNWidgets(5));
     // 画面全体のスクロール（中の図鑑の一覧もスクロールの部品なので、外側を指定する）
     final page = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(find.text('スタンプを全部集めると手に入ります'), 300, scrollable: page);
@@ -46,7 +46,7 @@ void main() {
     await scanDemo(tester, '枚方凍氷');
     await openStampBook(tester);
 
-    expect(find.text('？'), findsNWidgets(4));
+    expect(find.byIcon(Icons.question_mark), findsNWidgets(4));
     expect(find.text('枚方宿・壱'), findsOneWidget);
 
     await tester.tap(find.text('No.01'));
