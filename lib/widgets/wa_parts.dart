@@ -4,7 +4,54 @@ import '../theme.dart';
 
 // 和の部品（試作）。絵の画像は使わず、すべてコードで描く。
 // ・SeigaihaBackground：青海波（せいがいは）の模様の下地
+// ・SeigaihaBackdrop：画面の中身の後ろに青海波を敷く
 // ・WoodTagButton：木札の形のボタン
+// ・WashiCard：和紙のような地に、細い二重の枠のカード
+
+// 画面の中身（child）の後ろに、青海波の下地を敷く
+class SeigaihaBackdrop extends StatelessWidget {
+  const SeigaihaBackdrop({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        const Positioned.fill(child: IgnorePointer(child: SeigaihaBackground())),
+        child,
+      ],
+    );
+  }
+}
+
+// 和紙のような地の色に、細い茶色の二重の枠。白くて丸いカード（AppCard）の代わりに使う
+class WashiCard extends StatelessWidget {
+  const WashiCard({super.key, required this.child, this.padding = const EdgeInsets.all(16)});
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  static const paper = Color(0xFFFFFCF5);
+  static const edge = Color(0xFF8A6A44);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: paper,
+        border: Border.all(color: edge, width: 1.6),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: Container(
+        padding: padding,
+        decoration: BoxDecoration(border: Border.all(color: edge.withValues(alpha: 0.45), width: 0.8)),
+        child: child,
+      ),
+    );
+  }
+}
 
 // ---------------------------------------------------------------------------
 // 青海波
@@ -41,6 +88,8 @@ class _SeigaihaPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // 模様は端からはみ出して描くので、描く範囲を画面の中に切りそろえる
+    canvas.clipRect(Offset.zero & size);
     canvas.drawRect(Offset.zero & size, Paint()..color = baseColor);
     final fill = Paint()..color = baseColor;
     final line = Paint()
@@ -76,12 +125,23 @@ class _SeigaihaPainter extends CustomPainter {
 
 // 木札の形のボタン。上の両角を斜めに切り落とし、木目の線を入れる。
 // primary は濃い木の色（いちばん押してほしいボタン）、それ以外は白木の色
+// leading を渡すと、左に番号やアイコンを置き、文字は左寄せにする（クイズの選択肢など）。
+// compact は、横に2つ並べる小さめのボタン用
 class WoodTagButton extends StatefulWidget {
-  const WoodTagButton({super.key, required this.label, required this.onPressed, this.primary = false});
+  const WoodTagButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.primary = false,
+    this.leading,
+    this.compact = false,
+  });
 
   final String label;
   final VoidCallback? onPressed;
   final bool primary;
+  final Widget? leading;
+  final bool compact;
 
   @override
   State<WoodTagButton> createState() => _WoodTagButtonState();
@@ -92,6 +152,35 @@ class _WoodTagButtonState extends State<WoodTagButton> {
 
   void _setPressed(bool v) {
     if (_pressed != v) setState(() => _pressed = v);
+  }
+
+  Widget _content(Color color) {
+    final style = TextStyle(
+      fontFamily: 'Shippori Mincho',
+      fontFamilyFallback: minchoStyle.fontFamilyFallback,
+      fontWeight: FontWeight.w600,
+      fontSize: widget.compact ? 19 : 22,
+      letterSpacing: widget.leading == null ? 2 : 1,
+      height: 1.3,
+      color: color,
+    );
+    final leading = widget.leading;
+    if (leading == null) {
+      return Center(
+        child: Text(widget.label, textAlign: TextAlign.center, style: style),
+      );
+    }
+    return Row(
+      mainAxisAlignment: widget.compact ? MainAxisAlignment.center : MainAxisAlignment.start,
+      children: [
+        leading,
+        SizedBox(width: widget.compact ? 6 : 14),
+        if (widget.compact)
+          Flexible(child: Text(widget.label, style: style))
+        else
+          Expanded(child: Text(widget.label, style: style)),
+      ],
+    );
   }
 
   @override
@@ -119,23 +208,12 @@ class _WoodTagButtonState extends State<WoodTagButton> {
               painter: _WoodTagPainter(wood: wood, grain: grain, pressed: _pressed),
               child: ConstrainedBox(
                 // 高齢の方でも押しやすい高さ
-                constraints: const BoxConstraints(minHeight: 66, minWidth: double.infinity),
+                constraints: BoxConstraints(minHeight: widget.compact ? 54 : 66, minWidth: double.infinity),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
-                  child: Center(
-                    child: Text(
-                      widget.label,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: 'Shippori Mincho',
-                        fontFamilyFallback: minchoStyle.fontFamilyFallback,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 22,
-                        letterSpacing: 2,
-                        color: text,
-                      ),
-                    ),
-                  ),
+                  padding: widget.compact
+                      ? const EdgeInsets.fromLTRB(12, 12, 12, 10)
+                      : const EdgeInsets.fromLTRB(18, 16, 18, 14),
+                  child: _content(text),
                 ),
               ),
             ),
@@ -201,13 +279,12 @@ class _WoodTagPainter extends CustomPainter {
     canvas.drawPath(shape.shift(const Offset(0.7, 0.5)), edge..strokeWidth = 1.2);
   }
 
-  // なだらかな山形の波（-1〜1）
+  // なだらかな山形の波（-1〜1）。木目の線のうねりに使う
   static double _wave(double v) {
     final f = v - v.floorToDouble();
     return f < 0.5 ? (f * 4 - 1) : (3 - f * 4);
   }
 
   @override
-  bool shouldRepaint(covariant _WoodTagPainter old) =>
-      old.wood != wood || old.grain != grain || old.pressed != pressed;
+  bool shouldRepaint(covariant _WoodTagPainter old) => old.wood != wood || old.grain != grain || old.pressed != pressed;
 }

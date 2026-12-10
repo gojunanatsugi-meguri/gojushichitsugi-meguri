@@ -4,8 +4,8 @@ import 'package:provider/provider.dart';
 import '../models/app_state.dart';
 import '../theme.dart';
 import '../widgets/app_header.dart';
-import '../widgets/common.dart';
 import '../widgets/used_hanko.dart';
+import '../widgets/wa_parts.dart';
 
 class CouponsScreen extends StatefulWidget {
   const CouponsScreen({super.key, this.showSettings = true});
@@ -52,41 +52,43 @@ class _CouponsScreenState extends State<CouponsScreen> {
     final appState = context.watch<AppState>();
 
     return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            TitleWithSettings(
-              showSettings: widget.showSettings,
-              child: const Text(
-                '獲得クーポン',
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.ink),
-              ),
-            ),
-            const SizedBox(height: 4),
-            const Text('お店で「このクーポンを使う」を押して、この画面をお店の方に見せてください。', style: TextStyle(color: AppColors.inkSoft)),
-            const SizedBox(height: 20),
-
-            if (appState.obtainedCoupons.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 30),
-                child: Text(
-                  'まだクーポンがありません。QRを読み取ってクイズに正解すると、ここに増えていきます。',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.inkSoft),
+      body: SeigaihaBackdrop(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              TitleWithSettings(
+                showSettings: widget.showSettings,
+                child: const Text(
+                  '獲得クーポン',
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.ink),
                 ),
-              )
-            else
-              ...appState.obtainedCoupons.map((coupon) {
-                final usedAt = appState.couponUsedAt[coupon.id];
-                return _CouponCard(
-                  shop: coupon,
-                  usedAt: usedAt,
-                  animateHanko: coupon.id == _justUsedShopId,
-                  onUse: () => _confirmUse(context, coupon),
-                );
-              }),
-          ],
+              ),
+              const SizedBox(height: 4),
+              const Text('お店で「このクーポンを使う」を押して、この画面をお店の方に見せてください。', style: TextStyle(color: AppColors.inkSoft)),
+              const SizedBox(height: 20),
+
+              if (appState.obtainedCoupons.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 30),
+                  child: Text(
+                    'まだクーポンがありません。QRを読み取ってクイズに正解すると、ここに増えていきます。',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: AppColors.inkSoft),
+                  ),
+                )
+              else
+                ...appState.obtainedCoupons.map((coupon) {
+                  final usedAt = appState.couponUsedAt[coupon.id];
+                  return _CouponCard(
+                    shop: coupon,
+                    usedAt: usedAt,
+                    animateHanko: coupon.id == _justUsedShopId,
+                    onUse: () => _confirmUse(context, coupon),
+                  );
+                }),
+            ],
+          ),
         ),
       ),
     );
@@ -142,7 +144,7 @@ class _CouponCard extends StatelessWidget {
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.inkSoft),
             )
           else
-            BigButton(label: 'このクーポンを使う', filled: true, onPressed: onUse),
+            WoodTagButton(label: 'このクーポンを使う', primary: true, onPressed: onUse),
         ],
       ),
     );
@@ -167,6 +169,14 @@ class _Ticket extends StatelessWidget {
         builder: (context, c) {
           return Stack(
             children: [
+              // 枠の内側を紙の色で塗る（後ろの青海波の模様が、文字の後ろに透けないように）
+              Positioned(
+                left: c.maxWidth * 0.05,
+                right: c.maxWidth * 0.05,
+                top: c.maxHeight * 0.13,
+                bottom: c.maxHeight * 0.13,
+                child: const ColoredBox(color: WashiCard.paper),
+              ),
               Positioned.fill(
                 child: Image.asset(
                   'assets/coupon/frame.png',

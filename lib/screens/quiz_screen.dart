@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../models/app_state.dart';
 import '../theme.dart';
 import '../widgets/app_header.dart';
-import '../widgets/common.dart';
+import '../widgets/wa_parts.dart';
 import 'shukuba_screen.dart';
 import 'stamp_get_screen.dart';
 
@@ -21,26 +22,30 @@ class QuizScreen extends StatelessWidget {
     if (cp != null) return _QuizBody(key: ValueKey(cp.id), checkpoint: cp);
 
     return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            const TitleWithSettings(
-              child: Text('クイズ', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppColors.ink)),
-            ),
-            const SizedBox(height: 16),
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('まだQRを読み取っていません。先にお店のQRを読み取って、スタンプをもらいましょう。',
-                      style: TextStyle(fontSize: 20)),
-                  const SizedBox(height: 16),
-                  BigButton(label: 'QR読取へ進む', filled: true, onPressed: () => appState.goToTab(1)),
-                ],
+      body: SeigaihaBackdrop(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              const TitleWithSettings(
+                child: Text(
+                  'クイズ',
+                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppColors.ink),
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 16),
+              WashiCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('まだQRを読み取っていません。先にお店のQRを読み取って、スタンプをもらいましょう。', style: TextStyle(fontSize: 20)),
+                    const SizedBox(height: 16),
+                    WoodTagButton(label: 'QR読取へ進む', primary: true, onPressed: () => appState.goToTab(1)),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -98,8 +103,14 @@ class _QuizBodyState extends State<_QuizBody> {
       builder: (context) => AlertDialog(
         content: Text('「${shop.name}」のクーポンにしますか？\n選んだあとは変えられません。', style: const TextStyle(fontSize: 20)),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('戻る', style: TextStyle(fontSize: 18))),
-          FilledButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('これにする', style: TextStyle(fontSize: 18))),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('戻る', style: TextStyle(fontSize: 18)),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('これにする', style: TextStyle(fontSize: 18)),
+          ),
         ],
       ),
     );
@@ -115,49 +126,44 @@ class _QuizBodyState extends State<_QuizBody> {
 
     // QRを読んだ直後（まだ答えていない）と、クイズのない最後の地点は、スタンプ獲得の画面を出す
     if (quiz == null || (result == null && !showQuiz)) {
-      return StampGetScreen(
-        checkpoint: cp,
-        onQuiz: quiz == null ? null : () => setState(() => showQuiz = true),
-      );
+      return StampGetScreen(checkpoint: cp, onQuiz: quiz == null ? null : () => setState(() => showQuiz = true));
     }
 
     if (result == null) return _question(appState, cp, quiz);
 
     return Scaffold(
       backgroundColor: AppColors.paper,
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-          children: [
-            _TopBar(checkpoint: cp),
-            const SizedBox(height: 8),
-            // 全部そろったら、宿場印の画面へ進めるようにする
-            if (appState.allStamped) ...[
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(12)),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Text('全地点のスタンプがそろいました！\n宿場印を手に入れました。',
-                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white)),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: AppColors.ink),
-                      onPressed: () => ShukubaScreen.open(context, celebrate: true),
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 14),
-                        child: Text('宿場印を見る', style: TextStyle(fontSize: 20)),
+      body: SeigaihaBackdrop(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            children: [
+              _TopBar(checkpoint: cp),
+              const SizedBox(height: 8),
+              // 全部そろったら、宿場印の画面へ進めるようにする
+              if (appState.allStamped) ...[
+                WashiCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        '全地点のスタンプがそろいました！\n宿場印を手に入れました。',
+                        style: minchoStyle.copyWith(fontSize: 20, color: AppColors.shu, height: 1.4),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 12),
+                      WoodTagButton(
+                        label: '宿場印を見る',
+                        primary: true,
+                        onPressed: () => ShukubaScreen.open(context, celebrate: true),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
+                const SizedBox(height: 16),
+              ],
+              _quizContent(appState, cp, quiz, result),
             ],
-            _quizContent(appState, cp, quiz, result),
-          ],
+          ),
         ),
       ),
     );
@@ -167,50 +173,58 @@ class _QuizBodyState extends State<_QuizBody> {
   Widget _question(AppState appState, Checkpoint cp, Quiz quiz) {
     return Scaffold(
       backgroundColor: AppColors.paper,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: _TopBar(checkpoint: cp)),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                children: [
-                  _QuestionCard(quiz: quiz),
-                  const SizedBox(height: 8),
-                  const Text('答えは、次の地点のまわりにあります。',
-                      textAlign: TextAlign.center, style: TextStyle(fontSize: 16, color: AppColors.inkSoft)),
-                  const SizedBox(height: 12),
-                  for (var i = 0; i < quiz.options.length; i++) ...[
-                    _OptionButton(
-                      number: i + 1,
-                      label: quiz.options[i],
-                      onPressed: () => appState.answerQuiz(cp.id, quiz.options[i]),
+      body: SeigaihaBackdrop(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: _TopBar(checkpoint: cp),
+              ),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  children: [
+                    _QuestionCard(quiz: quiz),
+                    const SizedBox(height: 8),
+                    const Text(
+                      '答えは、次の地点のまわりにあります。',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 16, color: AppColors.inkSoft),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
+                    for (var i = 0; i < quiz.options.length; i++) ...[
+                      _OptionButton(
+                        number: i + 1,
+                        label: quiz.options[i],
+                        onPressed: () => appState.answerQuiz(cp.id, quiz.options[i]),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _SmallButton(
-                      icon: Icons.lightbulb_outline,
-                      label: 'ヒント',
-                      onPressed: () => _showHint(quiz),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _SmallButton(
+                        icon: Icons.lightbulb_outline,
+                        label: 'ヒント',
+                        onPressed: () => _showHint(quiz),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  // 答えずに地図へ戻る。地図には「クイズにまだ答えていません」の案内が出て、そこから戻れる
-                  Expanded(
-                    child: _SmallButton(icon: Icons.schedule, label: 'あとで', onPressed: () => appState.goToTab(4)),
-                  ),
-                ],
+                    const SizedBox(width: 16),
+                    // 答えずに地図へ戻る。地図には「クイズにまだ答えていません」の案内が出て、そこから戻れる
+                    Expanded(
+                      child: _SmallButton(icon: Icons.schedule, label: 'あとで', onPressed: () => appState.goToTab(4)),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -220,19 +234,19 @@ class _QuizBodyState extends State<_QuizBody> {
   Widget _quizContent(AppState appState, Checkpoint cp, Quiz quiz, bool result) {
     // 不正解：スタンプはもらえているので、先へ進めることをはっきり伝える
     if (result == false) {
-      return AppCard(
+      return WashiCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('残念、不正解でした。', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+            Text('残念、不正解でした。', style: minchoStyle.copyWith(fontSize: 22)),
             const SizedBox(height: 8),
             Text('正解は「${quiz.correctAnswer}」です。', style: const TextStyle(fontSize: 20)),
             const SizedBox(height: 8),
             const Text('スタンプはもらえています。次の地点へ進みましょう。', style: TextStyle(fontSize: 20)),
             const SizedBox(height: 16),
-            BigButton(label: '地図を見る', filled: true, onPressed: () => appState.goToTab(4)),
-            const SizedBox(height: 10),
-            BigButton(label: 'スタンプ帳に戻る', onPressed: () => appState.goToTab(0)),
+            WoodTagButton(label: '地図を見る', primary: true, onPressed: () => appState.goToTab(4)),
+            const SizedBox(height: 14),
+            WoodTagButton(label: 'スタンプ帳に戻る', onPressed: () => appState.goToTab(0)),
           ],
         ),
       );
@@ -241,17 +255,17 @@ class _QuizBodyState extends State<_QuizBody> {
     // 正解してクーポンを選び終えた
     final chosen = findShopById(appState.couponChoices[cp.id] ?? '');
     if (chosen != null) {
-      return AppCard(
+      return WashiCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('「${chosen.name}」のクーポンをもらいました。', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+            Text('「${chosen.name}」のクーポンをもらいました。', style: minchoStyle.copyWith(fontSize: 22)),
             const SizedBox(height: 8),
             Text(chosen.coupon, style: const TextStyle(fontSize: 20, color: AppColors.indigo)),
             const SizedBox(height: 16),
-            BigButton(label: 'クーポンを見る', filled: true, onPressed: () => appState.goToTab(3)),
-            const SizedBox(height: 10),
-            BigButton(label: '地図を見る', onPressed: () => appState.goToTab(4)),
+            WoodTagButton(label: 'クーポンを見る', primary: true, onPressed: () => appState.goToTab(3)),
+            const SizedBox(height: 14),
+            WoodTagButton(label: '地図を見る', onPressed: () => appState.goToTab(4)),
           ],
         ),
       );
@@ -259,11 +273,11 @@ class _QuizBodyState extends State<_QuizBody> {
 
     // 正解：次の地点の協力店から1店を選ぶ
     final candidates = appState.couponCandidates(cp.id);
-    return AppCard(
+    return WashiCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('正解です！', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.gold)),
+          Text('正解です！', style: minchoStyle.copyWith(fontSize: 26, color: AppColors.shu)),
           const SizedBox(height: 8),
           const Text('次の地点のお店から、クーポンを1つ選んでください。', style: TextStyle(fontSize: 20)),
           const SizedBox(height: 16),
@@ -271,12 +285,12 @@ class _QuizBodyState extends State<_QuizBody> {
             const Text('選べるクーポンがありません。', style: TextStyle(fontSize: 18, color: AppColors.inkSoft))
           else
             for (final shop in candidates) ...[
-              BigButton(
+              WoodTagButton(
                 label: '${shop.name}\n${shop.coupon}',
-                filled: true,
+                primary: true,
                 onPressed: () => _confirmCoupon(shop),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 14),
             ],
         ],
       ),
@@ -302,8 +316,10 @@ class _TopBar extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             decoration: BoxDecoration(color: AppColors.indigoDeep, borderRadius: BorderRadius.circular(8)),
-            child: Text('${checkpoint.order}/${checkpoints.length}',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
+            child: Text(
+              '${checkpoint.order}/${checkpoints.length}',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
+            ),
           ),
           const Spacer(),
           const SettingsButton(),
@@ -321,20 +337,17 @@ class _QuestionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.line),
-      ),
+    return WashiCard(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
       child: Column(
         children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
             color: AppColors.indigoDeep,
-            child: const Text('問題',
-                style: TextStyle(fontSize: 15, color: Colors.white, fontWeight: FontWeight.w700, letterSpacing: 4)),
+            child: const Text(
+              '問題',
+              style: TextStyle(fontSize: 15, color: Colors.white, fontWeight: FontWeight.w700, letterSpacing: 4),
+            ),
           ),
           const SizedBox(height: 12),
           Text(quiz.question, textAlign: TextAlign.center, style: minchoStyle.copyWith(fontSize: 24, height: 1.4)),
@@ -373,7 +386,7 @@ class _NoImage extends StatelessWidget {
   }
 }
 
-// 左に紺の丸と番号、右に選択肢の文
+// 選択肢：白木の札。左に焦げ茶の丸と番号、右に選択肢の文
 class _OptionButton extends StatelessWidget {
   const _OptionButton({required this.number, required this.label, required this.onPressed});
 
@@ -383,35 +396,19 @@ class _OptionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white.withValues(alpha: 0.6),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.line),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onPressed,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundColor: AppColors.indigoDeep,
-                child: Text('$number', style: minchoStyle.copyWith(fontSize: 20, color: Colors.white)),
-              ),
-              const SizedBox(width: 16),
-              Expanded(child: Text(label, style: minchoStyle.copyWith(fontSize: 20))),
-            ],
-          ),
-        ),
+    return WoodTagButton(
+      label: label,
+      onPressed: onPressed,
+      leading: CircleAvatar(
+        radius: 19,
+        backgroundColor: const Color(0xFF4A2F17),
+        child: Text('$number', style: minchoStyle.copyWith(fontSize: 20, color: Colors.white)),
       ),
     );
   }
 }
 
-// 下の「ヒント」「あとで」の小さめのボタン
+// 下の「ヒント」「あとで」の小さめの札
 class _SmallButton extends StatelessWidget {
   const _SmallButton({required this.icon, required this.label, required this.onPressed});
 
@@ -421,18 +418,11 @@ class _SmallButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 52,
-      child: OutlinedButton.icon(
-        style: OutlinedButton.styleFrom(
-          backgroundColor: Colors.white.withValues(alpha: 0.6),
-          side: const BorderSide(color: AppColors.line),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-        onPressed: onPressed,
-        icon: Icon(icon, color: AppColors.ink, size: 24),
-        label: Text(label, style: const TextStyle(fontSize: 18, color: AppColors.ink)),
-      ),
+    return WoodTagButton(
+      label: label,
+      onPressed: onPressed,
+      compact: true,
+      leading: Icon(icon, color: const Color(0xFF3B2714), size: 22),
     );
   }
 }

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../models/app_state.dart';
 import '../theme.dart';
-import '../widgets/common.dart';
 import '../widgets/river_boat.dart';
 import '../widgets/shukuba_seal.dart';
+import '../widgets/wa_parts.dart';
 
 // 枚方宿の説明文。
 // ※ 本番前に、枚方信用金庫様・チームで内容を確認すること
@@ -24,9 +25,7 @@ class ShukubaScreen extends StatelessWidget {
 
   // ほかの画面から開くときに使う。下のタブの上に重ねて出し、「戻る」で元の画面に戻る
   static Future<void> open(BuildContext context, {bool celebrate = false}) {
-    return Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => ShukubaScreen(celebrate: celebrate)),
-    );
+    return Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ShukubaScreen(celebrate: celebrate)));
   }
 
   @override
@@ -36,71 +35,78 @@ class ShukubaScreen extends StatelessWidget {
     final obtainedAt = appState.shukubaObtainedAt;
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColors.paper,
-        title: const Text('宿場印'),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-          children: [
-            if (celebrate) ...[
-              Text('宿場印 獲得！',
-                  textAlign: TextAlign.center, style: minchoStyle.copyWith(fontSize: 32, color: AppColors.shu)),
+      appBar: AppBar(backgroundColor: AppColors.paper, title: const Text('宿場印')),
+      body: SeigaihaBackdrop(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+            children: [
+              if (celebrate) ...[
+                Text(
+                  '宿場印 獲得！',
+                  textAlign: TextAlign.center,
+                  style: minchoStyle.copyWith(fontSize: 32, color: AppColors.shu),
+                ),
+                const SizedBox(height: 4),
+                Text('枚方宿のスタンプを、すべて集めました。', textAlign: TextAlign.center, style: minchoStyle.copyWith(fontSize: 18)),
+                const SizedBox(height: 16),
+              ],
+              Center(
+                child: celebrate
+                    ? ShukubaSealPress(color: rank.color, size: 180)
+                    : ShukubaSeal(color: rank.color, size: 180),
+              ),
+              const SizedBox(height: 20),
+              Text('枚方宿の宿場印', textAlign: TextAlign.center, style: minchoStyle.copyWith(fontSize: 26)),
               const SizedBox(height: 4),
-              Text('枚方宿のスタンプを、すべて集めました。',
-                  textAlign: TextAlign.center, style: minchoStyle.copyWith(fontSize: 18)),
+              if (obtainedAt != null)
+                Text(
+                  '${obtainedAt.year}年${obtainedAt.month}月${obtainedAt.day}日 に手に入れました',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 16, color: AppColors.inkSoft),
+                ),
+              const SizedBox(height: 20),
+
+              _Section(
+                title: '宿場印とは',
+                child: const Text(
+                  '枚方宿の地点をすべてめぐった人だけがもらえる印です。'
+                  '印の色は、歩いた距離で決まる「位」の色です。歩いて位が上がると、印の色も変わります。',
+                  style: TextStyle(fontSize: 18, height: 1.6),
+                ),
+              ),
               const SizedBox(height: 16),
+
+              _Section(
+                title: '今の位と色',
+                child: _RankList(appState: appState),
+              ),
+              const SizedBox(height: 16),
+
+              _Section(
+                title: '枚方宿について',
+                child: const Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // 淀川を船が流れていく絵。船と船頭の内側は、カードの紙の色で塗る
+                    RiverBoat(background: WashiCard.paper),
+                    SizedBox(height: 8),
+                    Text(shukubaHistory, style: TextStyle(fontSize: 18, height: 1.6)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              WoodTagButton(label: '戻る', primary: true, onPressed: () => Navigator.of(context).pop()),
             ],
-            Center(
-              child: celebrate
-                  ? ShukubaSealPress(color: rank.color, size: 180)
-                  : ShukubaSeal(color: rank.color, size: 180),
-            ),
-            const SizedBox(height: 20),
-            Text('枚方宿の宿場印', textAlign: TextAlign.center, style: minchoStyle.copyWith(fontSize: 26)),
-            const SizedBox(height: 4),
-            if (obtainedAt != null)
-              Text('${obtainedAt.year}年${obtainedAt.month}月${obtainedAt.day}日 に手に入れました',
-                  textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, color: AppColors.inkSoft)),
-            const SizedBox(height: 20),
-
-            _Section(
-              title: '宿場印とは',
-              child: const Text(
-                '枚方宿の地点をすべてめぐった人だけがもらえる印です。'
-                '印の色は、歩いた距離で決まる「位」の色です。歩いて位が上がると、印の色も変わります。',
-                style: TextStyle(fontSize: 18, height: 1.6),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            _Section(title: '今の位と色', child: _RankList(appState: appState)),
-            const SizedBox(height: 16),
-
-            _Section(
-              title: '枚方宿について',
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // 淀川を船が流れていく絵
-                  RiverBoat(),
-                  SizedBox(height: 8),
-                  Text(shukubaHistory, style: TextStyle(fontSize: 18, height: 1.6)),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            BigButton(label: '戻る', filled: true, onPressed: () => Navigator.of(context).pop()),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-// 見出し付きの白いカード
+// 見出し付きの和紙のカード
 class _Section extends StatelessWidget {
   const _Section({required this.title, required this.child});
 
@@ -109,7 +115,7 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
+    return WashiCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -141,20 +147,30 @@ class _RankList extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(
               children: [
-                Container(width: 22, height: 22, decoration: BoxDecoration(color: r.color, borderRadius: BorderRadius.circular(4))),
+                Container(
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(color: r.color, borderRadius: BorderRadius.circular(4)),
+                ),
                 const SizedBox(width: 10),
                 SizedBox(
                   width: 56,
-                  child: Text(r.label,
-                      style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: r.key == current.key ? FontWeight.w700 : FontWeight.normal,
-                          color: r.key == current.key ? AppColors.ink : AppColors.inkSoft)),
+                  child: Text(
+                    r.label,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: r.key == current.key ? FontWeight.w700 : FontWeight.normal,
+                      color: r.key == current.key ? AppColors.ink : AppColors.inkSoft,
+                    ),
+                  ),
                 ),
                 Text('${r.minKm.round()}km〜', style: const TextStyle(fontSize: 16, color: AppColors.inkSoft)),
                 const Spacer(),
                 if (r.key == current.key)
-                  const Text('今の位', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.shu)),
+                  const Text(
+                    '今の位',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.shu),
+                  ),
               ],
             ),
           ),
