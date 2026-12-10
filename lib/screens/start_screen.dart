@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../models/app_state.dart';
 import '../theme.dart';
+import '../widgets/wa_parts.dart';
 import '../widgets/how_to_sheet.dart';
 import 'collection_screen.dart';
 import 'root_screen.dart';
@@ -68,19 +69,14 @@ class StartScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                const Expanded(child: Align(alignment: Alignment(0, _logoAlignY), child: _TitleLogo())),
-                // 角を斜めに切って、木札のような形にする
+                const Expanded(
+                  child: Align(alignment: Alignment(0, _logoAlignY), child: _TitleLogo()),
+                ),
+                // 木札のボタン（ほかの画面と同じ部品）
                 SizedBox(
                   width: 270,
                   height: _startButtonHeight,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.indigoDeep,
-                      shape: const BeveledRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
-                    ),
-                    onPressed: () => _open(context, _tabHome),
-                    child: Text('はじめる', style: _mincho.copyWith(fontSize: 26, color: Colors.white, letterSpacing: 4)),
-                  ),
+                  child: WoodTagButton(label: 'はじめる', primary: true, onPressed: () => _open(context, _tabHome)),
                 ),
                 const SizedBox(height: _buttonGap),
                 Row(
@@ -90,8 +86,8 @@ class StartScreen extends StatelessWidget {
                         icon: Icons.menu_book,
                         label: '集めたもの',
                         // アプリの中には入らず、タイトルの上に重ねて開く（戻るとタイトルに戻る）
-                        onPressed: () => Navigator.of(context)
-                            .push(MaterialPageRoute(builder: (_) => const CollectionScreen())),
+                        onPressed: () =>
+                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CollectionScreen())),
                       ),
                     ),
                     Container(width: 1, height: 24, color: AppColors.inkSoft.withValues(alpha: 0.4)),
@@ -123,8 +119,7 @@ class _SceneryPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
-    final controlsTop =
-        size.height - safe.bottom - _buttonsHeight - _bottomPadding(size.height - safe.vertical);
+    final controlsTop = size.height - safe.bottom - _buttonsHeight - _bottomPadding(size.height - safe.vertical);
     final ground = controlsTop - 10;
 
     // キャッチコピーの下から地面までの高さ。景色がキャッチコピーにかからないよう、これに合わせて高さを決める
@@ -200,14 +195,14 @@ class _SceneryPainter extends CustomPainter {
     const roof = 13.0;
     canvas.drawRect(Rect.fromLTRB(r.left + 2, r.top + roof, r.right - 2, r.bottom), fill);
     void eave(double y, double inset, double out, double height) => canvas.drawPath(
-          Path()
-            ..moveTo(r.left + inset, y)
-            ..lineTo(r.right - inset, y)
-            ..lineTo(r.right + out, y + height)
-            ..lineTo(r.left - out, y + height)
-            ..close(),
-          fill,
-        );
+      Path()
+        ..moveTo(r.left + inset, y)
+        ..lineTo(r.right - inset, y)
+        ..lineTo(r.right + out, y + height)
+        ..lineTo(r.left - out, y + height)
+        ..close(),
+      fill,
+    );
     eave(r.top, 7, 4, roof);
     eave(r.top + roof + 17, 2, 4, 7);
 
@@ -236,14 +231,24 @@ class _TitleLogo extends StatefulWidget {
 class _TitleLogoState extends State<_TitleLogo> with SingleTickerProviderStateMixin {
   static const _logo = AssetImage('assets/images/title_logo.png');
 
-  late final AnimationController _controller =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
-  late final Animation<double> _logoFade =
-      CurvedAnimation(parent: _controller, curve: const Interval(0, 0.5, curve: Curves.easeOut));
-  late final Animation<double> _logoScale = Tween(begin: 0.9, end: 1.0)
-      .animate(CurvedAnimation(parent: _controller, curve: const Interval(0, 0.7, curve: Curves.easeOutCubic)));
-  late final Animation<double> _copyFade =
-      CurvedAnimation(parent: _controller, curve: const Interval(0.55, 1, curve: Curves.easeOut));
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
+  late final Animation<double> _logoFade = CurvedAnimation(
+    parent: _controller,
+    curve: const Interval(0, 0.5, curve: Curves.easeOut),
+  );
+  late final Animation<double> _logoScale = Tween(begin: 0.9, end: 1.0).animate(
+    CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0, 0.7, curve: Curves.easeOutCubic),
+    ),
+  );
+  late final Animation<double> _copyFade = CurvedAnimation(
+    parent: _controller,
+    curve: const Interval(0.55, 1, curve: Curves.easeOut),
+  );
 
   bool _started = false;
 

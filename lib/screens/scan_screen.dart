@@ -103,7 +103,7 @@ class _ScanScreenState extends State<ScanScreen> {
   void _showHelp() {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.paper,
+      backgroundColor: WashiCard.paper,
       showDragHandle: true,
       isScrollControlled: true,
       builder: (_) => _HelpSheet(scanner: scanner),
@@ -215,34 +215,36 @@ class _ScanScreenState extends State<ScanScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.paper,
-      body: SafeArea(
-        child: Column(
-          children: [
-            const Padding(
-              // 見出しと設定ボタンの位置は、スタンプ帳など、ほかのタブの画面とそろえる
-              padding: EdgeInsets.fromLTRB(20, 20, 20, 0),
-              child: TitleWithSettings(
-                child: Text(
-                  'QR読取',
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.ink),
+      body: SeigaihaBackdrop(
+        child: SafeArea(
+          child: Column(
+            children: [
+              const Padding(
+                // 見出しと設定ボタンの位置は、スタンプ帳など、ほかのタブの画面とそろえる
+                padding: EdgeInsets.fromLTRB(20, 20, 20, 0),
+                child: TitleWithSettings(
+                  child: Text(
+                    'QR読取',
+                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.ink),
+                  ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-              child: _GuideBox(errorMsg: errorMsg),
-            ),
-            Expanded(child: middle),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(32, 12, 32, 12),
-              child: Column(
-                children: [
-                  _HelpButton(onPressed: _showHelp),
-                  if (kDebugMode) TextButton(onPressed: _showDevMenu, child: const Text('開発用メニュー')),
-                ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                child: _GuideBox(errorMsg: errorMsg),
               ),
-            ),
-          ],
+              Expanded(child: middle),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(32, 12, 32, 12),
+                child: Column(
+                  children: [
+                    _HelpButton(onPressed: _showHelp),
+                    if (kDebugMode) TextButton(onPressed: _showDevMenu, child: const Text('開発用メニュー')),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -257,13 +259,8 @@ class _GuideBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.line),
-      ),
+    return WashiCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Column(
         children: [
           const Row(
@@ -330,19 +327,11 @@ class _HelpButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 56,
-      child: OutlinedButton.icon(
-        style: OutlinedButton.styleFrom(
-          backgroundColor: Colors.white.withValues(alpha: 0.6),
-          side: const BorderSide(color: AppColors.line),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-        onPressed: onPressed,
-        icon: const Icon(Icons.help, color: AppColors.indigoDeep, size: 28),
-        label: const Text('うまく読み取れない場合', style: TextStyle(fontSize: 18, color: AppColors.ink)),
-      ),
+    return WoodTagButton(
+      label: 'うまく読み取れない場合',
+      compact: true,
+      onPressed: onPressed,
+      leading: const Icon(Icons.help, color: Color(0xFF3B2714), size: 24),
     );
   }
 }
