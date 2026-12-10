@@ -222,12 +222,7 @@ class _ScanScreenState extends State<ScanScreen> {
               const Padding(
                 // 見出しと設定ボタンの位置は、スタンプ帳など、ほかのタブの画面とそろえる
                 padding: EdgeInsets.fromLTRB(20, 20, 20, 0),
-                child: TitleWithSettings(
-                  child: Text(
-                    'QR読取',
-                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.ink),
-                  ),
-                ),
+                child: TitleWithSettings(child: Text('QR読取', style: waScreenTitle)),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
@@ -357,7 +352,7 @@ class _HelpSheet extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('うまく読み取れない場合', style: minchoStyle.copyWith(fontSize: 22)),
+            Text('うまく読み取れない場合', style: waHeading.copyWith(fontSize: 22)),
             const SizedBox(height: 16),
             for (final tip in tips)
               Padding(

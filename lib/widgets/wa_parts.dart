@@ -8,6 +8,21 @@ import '../theme.dart';
 // ・WoodTagButton：木札の形のボタン
 // ・WashiCard：和紙のような地に、細い二重の枠のカード
 
+// 見出しと木札のボタンの書体。角ばった太い「Reggae One」。
+// この書体にない文字は、しっぽり明朝 → 端末の明朝の順で代わりに出す。
+// 長い文章（問題文・説明）は読みやすさを優先して、今までどおり明朝のままにする
+const _waFallback = ['Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'serif'];
+
+const waHeading = TextStyle(fontFamily: 'Reggae One', fontFamilyFallback: _waFallback, color: AppColors.ink);
+
+// 画面の一番上の見出し（スタンプ帳・QR読取・クイズ・獲得クーポン）
+const waScreenTitle = TextStyle(
+  fontFamily: 'Reggae One',
+  fontFamilyFallback: _waFallback,
+  fontSize: 26,
+  color: AppColors.ink,
+);
+
 // 画面の中身（child）の後ろに、青海波の下地を敷く
 class SeigaihaBackdrop extends StatelessWidget {
   const SeigaihaBackdrop({super.key, required this.child});
@@ -155,10 +170,7 @@ class _WoodTagButtonState extends State<WoodTagButton> {
   }
 
   Widget _content(Color color) {
-    final style = TextStyle(
-      fontFamily: 'Shippori Mincho',
-      fontFamilyFallback: minchoStyle.fontFamilyFallback,
-      fontWeight: FontWeight.w600,
+    final style = waHeading.copyWith(
       fontSize: widget.compact ? 19 : 22,
       letterSpacing: widget.leading == null ? 2 : 1,
       height: 1.3,

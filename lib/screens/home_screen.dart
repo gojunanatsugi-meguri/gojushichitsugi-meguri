@@ -42,10 +42,7 @@ class HomeScreen extends StatelessWidget {
             children: [
               TitleWithSettings(
                 showSettings: showSettings,
-                child: const Text(
-                  'スタンプ帳',
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.ink),
-                ),
+                child: const Text('スタンプ帳', style: waScreenTitle),
               ),
               const SizedBox(height: 4),
               const Text('枚方宿を歩いて、宿場印を集めよう。', style: TextStyle(color: AppColors.inkSoft)),
@@ -61,10 +58,7 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   const Text('枚方宿', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                   const Spacer(),
-                  Text(
-                    '$stampedCount',
-                    style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppColors.shu),
-                  ),
+                  Text('$stampedCount', style: waHeading.copyWith(fontSize: 30, color: AppColors.shu)),
                   Text(' / ${checkpoints.length}', style: const TextStyle(fontSize: 16, color: AppColors.inkSoft)),
                 ],
               ),

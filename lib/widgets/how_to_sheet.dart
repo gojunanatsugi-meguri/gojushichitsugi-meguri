@@ -32,7 +32,7 @@ class HowToSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('使い方', style: minchoStyle.copyWith(fontSize: 24)),
+            Text('使い方', style: waHeading.copyWith(fontSize: 24)),
             const SizedBox(height: 16),
             for (var i = 0; i < steps.length; i++)
               Padding(

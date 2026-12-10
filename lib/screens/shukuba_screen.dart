@@ -45,7 +45,7 @@ class ShukubaScreen extends StatelessWidget {
                 Text(
                   '宿場印 獲得！',
                   textAlign: TextAlign.center,
-                  style: minchoStyle.copyWith(fontSize: 32, color: AppColors.shu),
+                  style: waHeading.copyWith(fontSize: 32, color: AppColors.shu),
                 ),
                 const SizedBox(height: 4),
                 Text('枚方宿のスタンプを、すべて集めました。', textAlign: TextAlign.center, style: minchoStyle.copyWith(fontSize: 18)),
@@ -57,7 +57,7 @@ class ShukubaScreen extends StatelessWidget {
                     : ShukubaSeal(color: rank.color, size: 180),
               ),
               const SizedBox(height: 20),
-              Text('枚方宿の宿場印', textAlign: TextAlign.center, style: minchoStyle.copyWith(fontSize: 26)),
+              Text('枚方宿の宿場印', textAlign: TextAlign.center, style: waHeading.copyWith(fontSize: 26)),
               const SizedBox(height: 4),
               if (obtainedAt != null)
                 Text(
@@ -119,7 +119,7 @@ class _Section extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: minchoStyle.copyWith(fontSize: 20)),
+          Text(title, style: waHeading.copyWith(fontSize: 20)),
           const SizedBox(height: 8),
           child,
         ],

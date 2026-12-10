@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../models/app_state.dart';
 import '../models/route_guide.dart';
 import '../theme.dart';
@@ -54,16 +55,19 @@ class StampGetScreen extends StatelessWidget {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
                     children: [
-                      Text('スタンプ獲得！',
-                          textAlign: TextAlign.center,
-                          style: minchoStyle.copyWith(fontSize: 32, color: AppColors.shu)),
+                      Text(
+                        'スタンプ獲得！',
+                        textAlign: TextAlign.center,
+                        style: waHeading.copyWith(fontSize: 32, color: AppColors.shu),
+                      ),
                       const SizedBox(height: 4),
-                      Text('おめでとうございます！',
-                          textAlign: TextAlign.center, style: minchoStyle.copyWith(fontSize: 18)),
-                      Center(child: StampPress(order: cp.order, size: stampSize)),
+                      Text('おめでとうございます！', textAlign: TextAlign.center, style: minchoStyle.copyWith(fontSize: 18)),
+                      Center(
+                        child: StampPress(order: cp.order, size: stampSize),
+                      ),
                       Center(child: _Ribbon(text: cp.name)),
                       const SizedBox(height: 10),
-                      Text(spotName(cp), textAlign: TextAlign.center, style: minchoStyle.copyWith(fontSize: 30)),
+                      Text(spotName(cp), textAlign: TextAlign.center, style: waHeading.copyWith(fontSize: 30)),
                       const SizedBox(height: 6),
                       const _OrnamentDivider(),
                       const SizedBox(height: 14),
@@ -116,7 +120,7 @@ class _Ribbon extends StatelessWidget {
       painter: _RibbonPainter(),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 8),
-        child: Text(text, style: minchoStyle.copyWith(fontSize: 18, color: Colors.white, letterSpacing: 2)),
+        child: Text(text, style: waHeading.copyWith(fontSize: 18, color: Colors.white, letterSpacing: 2)),
       ),
     );
   }
@@ -209,7 +213,10 @@ class _MessageCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(message, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                Text(
+                  message,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.ink),
+                ),
                 if (subMessage case final sub?) ...[
                   const SizedBox(height: 2),
                   Text(sub, style: const TextStyle(fontSize: 14, color: AppColors.inkSoft)),

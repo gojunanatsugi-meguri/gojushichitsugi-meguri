@@ -59,10 +59,7 @@ class _CouponsScreenState extends State<CouponsScreen> {
             children: [
               TitleWithSettings(
                 showSettings: widget.showSettings,
-                child: const Text(
-                  '獲得クーポン',
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.ink),
-                ),
+                child: const Text('獲得クーポン', style: waScreenTitle),
               ),
               const SizedBox(height: 4),
               const Text('お店で「このクーポンを使う」を押して、この画面をお店の方に見せてください。', style: TextStyle(color: AppColors.inkSoft)),

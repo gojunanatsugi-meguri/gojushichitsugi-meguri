@@ -27,12 +27,7 @@ class QuizScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              const TitleWithSettings(
-                child: Text(
-                  'クイズ',
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppColors.ink),
-                ),
-              ),
+              const TitleWithSettings(child: Text('クイズ', style: waScreenTitle)),
               const SizedBox(height: 16),
               WashiCard(
                 child: Column(
@@ -83,7 +78,7 @@ class _QuizBodyState extends State<_QuizBody> {
                 children: [
                   const Icon(Icons.lightbulb, color: AppColors.gold, size: 30),
                   const SizedBox(width: 8),
-                  Text('ヒント', style: minchoStyle.copyWith(fontSize: 24)),
+                  Text('ヒント', style: waHeading.copyWith(fontSize: 24)),
                 ],
               ),
               const SizedBox(height: 12),
@@ -148,7 +143,7 @@ class _QuizBodyState extends State<_QuizBody> {
                     children: [
                       Text(
                         '全地点のスタンプがそろいました！\n宿場印を手に入れました。',
-                        style: minchoStyle.copyWith(fontSize: 20, color: AppColors.shu, height: 1.4),
+                        style: waHeading.copyWith(fontSize: 20, color: AppColors.shu, height: 1.4),
                       ),
                       const SizedBox(height: 12),
                       WoodTagButton(
@@ -238,7 +233,7 @@ class _QuizBodyState extends State<_QuizBody> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('残念、不正解でした。', style: minchoStyle.copyWith(fontSize: 22)),
+            Text('残念、不正解でした。', style: waHeading.copyWith(fontSize: 22)),
             const SizedBox(height: 8),
             Text('正解は「${quiz.correctAnswer}」です。', style: const TextStyle(fontSize: 20)),
             const SizedBox(height: 8),
@@ -259,7 +254,7 @@ class _QuizBodyState extends State<_QuizBody> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('「${chosen.name}」のクーポンをもらいました。', style: minchoStyle.copyWith(fontSize: 22)),
+            Text('「${chosen.name}」のクーポンをもらいました。', style: waHeading.copyWith(fontSize: 22)),
             const SizedBox(height: 8),
             Text(chosen.coupon, style: const TextStyle(fontSize: 20, color: AppColors.indigo)),
             const SizedBox(height: 16),
@@ -277,7 +272,7 @@ class _QuizBodyState extends State<_QuizBody> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('正解です！', style: minchoStyle.copyWith(fontSize: 26, color: AppColors.shu)),
+          Text('正解です！', style: waHeading.copyWith(fontSize: 26, color: AppColors.shu)),
           const SizedBox(height: 8),
           const Text('次の地点のお店から、クーポンを1つ選んでください。', style: TextStyle(fontSize: 20)),
           const SizedBox(height: 16),
@@ -311,7 +306,7 @@ class _TopBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(0, 20, 0, 0),
       child: Row(
         children: [
-          Text('クイズ', style: minchoStyle.copyWith(fontSize: 26)),
+          Text('クイズ', style: waHeading.copyWith(fontSize: 26)),
           const SizedBox(width: 12),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
