@@ -4,11 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
+
 import '../models/app_state.dart';
 import '../services/location_check.dart';
 import '../theme.dart';
 import '../widgets/app_header.dart';
-import '../widgets/common.dart';
+import '../widgets/wa_parts.dart';
 import 'test_qr_screen.dart';
 
 class ScanScreen extends StatefulWidget {
@@ -50,9 +51,7 @@ class _ScanScreenState extends State<ScanScreen> {
       setState(() {
         busy = false;
         _lastBadValue = value;
-        errorMsg = value.startsWith(qrPrefix)
-            ? 'このQRコードは使えません。地点に貼ってあるQRコードを写してください。'
-            : '五十七次めぐりのQRコードではないようです。';
+        errorMsg = value.startsWith(qrPrefix) ? 'このQRコードは使えません。地点に貼ってあるQRコードを写してください。' : '五十七次めぐりのQRコードではないようです。';
       });
       return;
     }
@@ -104,7 +103,7 @@ class _ScanScreenState extends State<ScanScreen> {
   void _showHelp() {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.paper,
+      backgroundColor: WashiCard.paper,
       showDragHandle: true,
       isScrollControlled: true,
       builder: (_) => _HelpSheet(scanner: scanner),
@@ -132,21 +131,22 @@ class _ScanScreenState extends State<ScanScreen> {
               children: [
                 const Text('開発用：お店を選んで読み取ったことにする', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                 const SizedBox(height: 10),
-                ...shops.map((shop) => Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton(
-                          // 本物のQRと同じ経路を通す（位置確認も含めて試せるように）
-                          onPressed: () => run(() => _handleDecoded(shop.qrValue)),
-                          child: Text('${shop.name}（${shop.category}）のQRを読む'),
-                        ),
+                ...shops.map(
+                  (shop) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        // 本物のQRと同じ経路を通す（位置確認も含めて試せるように）
+                        onPressed: () => run(() => _handleDecoded(shop.qrValue)),
+                        child: Text('${shop.name}（${shop.category}）のQRを読む'),
                       ),
-                    )),
+                    ),
+                  ),
+                ),
                 TextButton(
-                  onPressed: () => run(() => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const TestQrScreen()),
-                      )),
+                  onPressed: () =>
+                      run(() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TestQrScreen()))),
                   child: const Text('テスト用QRコードを表示する'),
                 ),
                 TextButton(
@@ -215,31 +215,31 @@ class _ScanScreenState extends State<ScanScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.paper,
-      body: SafeArea(
-        child: Column(
-          children: [
-            const Padding(
-              // 見出しと設定ボタンの位置は、スタンプ帳など、ほかのタブの画面とそろえる
-              padding: EdgeInsets.fromLTRB(20, 20, 20, 0),
-              child: TitleWithSettings(
-                child: Text('QR読取', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.ink)),
+      body: SeigaihaBackdrop(
+        child: SafeArea(
+          child: Column(
+            children: [
+              const Padding(
+                // 見出しと設定ボタンの位置は、スタンプ帳など、ほかのタブの画面とそろえる
+                padding: EdgeInsets.fromLTRB(20, 20, 20, 0),
+                child: TitleWithSettings(child: Text('QR読取', style: waScreenTitle)),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-              child: _GuideBox(errorMsg: errorMsg),
-            ),
-            Expanded(child: middle),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(32, 12, 32, 12),
-              child: Column(
-                children: [
-                  _HelpButton(onPressed: _showHelp),
-                  if (kDebugMode) TextButton(onPressed: _showDevMenu, child: const Text('開発用メニュー')),
-                ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                child: _GuideBox(errorMsg: errorMsg),
               ),
-            ),
-          ],
+              Expanded(child: middle),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(32, 12, 32, 12),
+                child: Column(
+                  children: [
+                    _HelpButton(onPressed: _showHelp),
+                    if (kDebugMode) TextButton(onPressed: _showDevMenu, child: const Text('開発用メニュー')),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -254,13 +254,8 @@ class _GuideBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.line),
-      ),
+    return WashiCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Column(
         children: [
           const Row(
@@ -269,14 +264,20 @@ class _GuideBox extends StatelessWidget {
               Icon(Icons.qr_code_scanner, color: AppColors.shu, size: 28),
               SizedBox(width: 10),
               Flexible(
-                child: Text('地点のQRコードを写してください',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                child: Text(
+                  '地点のQRコードを写してください',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.ink),
+                ),
               ),
             ],
           ),
           if (errorMsg.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(errorMsg, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFB23A2E), fontSize: 16)),
+            Text(
+              errorMsg,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Color(0xFFB23A2E), fontSize: 16),
+            ),
           ],
         ],
       ),
@@ -321,19 +322,11 @@ class _HelpButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 56,
-      child: OutlinedButton.icon(
-        style: OutlinedButton.styleFrom(
-          backgroundColor: Colors.white.withValues(alpha: 0.6),
-          side: const BorderSide(color: AppColors.line),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-        onPressed: onPressed,
-        icon: const Icon(Icons.help, color: AppColors.indigoDeep, size: 28),
-        label: const Text('うまく読み取れない場合', style: TextStyle(fontSize: 18, color: AppColors.ink)),
-      ),
+    return WoodTagButton(
+      label: 'うまく読み取れない場合',
+      compact: true,
+      onPressed: onPressed,
+      leading: const Icon(Icons.help, color: Color(0xFF3B2714), size: 24),
     );
   }
 }
@@ -359,7 +352,7 @@ class _HelpSheet extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('うまく読み取れない場合', style: minchoStyle.copyWith(fontSize: 22)),
+            Text('うまく読み取れない場合', style: waHeading.copyWith(fontSize: 22)),
             const SizedBox(height: 16),
             for (final tip in tips)
               Padding(
@@ -372,7 +365,9 @@ class _HelpSheet extends StatelessWidget {
                       child: Icon(Icons.check_circle, color: AppColors.indigo, size: 22),
                     ),
                     const SizedBox(width: 10),
-                    Expanded(child: Text(tip, style: const TextStyle(fontSize: 17, color: AppColors.ink))),
+                    Expanded(
+                      child: Text(tip, style: const TextStyle(fontSize: 17, color: AppColors.ink)),
+                    ),
                   ],
                 ),
               ),
@@ -393,8 +388,7 @@ class _CameraError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final message = switch (error.errorCode) {
-      MobileScannerErrorCode.permissionDenied =>
-        'カメラの使用が許可されていません。\nスマートフォンの「設定」から、このアプリのカメラをオンにしてください。',
+      MobileScannerErrorCode.permissionDenied => 'カメラの使用が許可されていません。\nスマートフォンの「設定」から、このアプリのカメラをオンにしてください。',
       MobileScannerErrorCode.unsupported => 'この端末ではカメラを使えません。',
       _ => 'カメラを起動できませんでした。\nほかのタブを開いてから、もう一度この画面に戻ってください。',
     };
@@ -403,7 +397,11 @@ class _CameraError extends StatelessWidget {
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, color: AppColors.ink)),
+          child: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 18, color: AppColors.ink),
+          ),
         ),
       ),
     );
@@ -425,7 +423,7 @@ class _TorchButton extends StatelessWidget {
         final on = state.torchState == TorchState.on;
         return Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: BigButton(label: on ? 'ライトを消す' : '暗いときはライトをつける', onPressed: scanner.toggleTorch, filled: !on),
+          child: WoodTagButton(label: on ? 'ライトを消す' : '暗いときはライトをつける', onPressed: scanner.toggleTorch, primary: !on),
         );
       },
     );
@@ -449,21 +447,19 @@ class _LocationFallbackCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
+    return WashiCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('「${shop.name}」の近くにいることを確かめられませんでした。',
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+          Text('「${shop.name}」の近くにいることを確かめられませんでした。', style: minchoStyle.copyWith(fontSize: 20)),
           const SizedBox(height: 8),
-          const Text('お店の中では位置がずれることがあります。お店の方に画面を見せると、スタンプを受け取れます。',
-              style: TextStyle(fontSize: 18)),
+          const Text('お店の中では位置がずれることがあります。お店の方に画面を見せると、スタンプを受け取れます。', style: TextStyle(fontSize: 18)),
           const SizedBox(height: 16),
-          BigButton(label: 'お店の方に確認してもらう', onPressed: onAskStaff, filled: true),
-          const SizedBox(height: 10),
-          BigButton(label: 'もう一度確かめる', onPressed: onRetry),
-          const SizedBox(height: 10),
-          BigButton(label: '戻る', onPressed: onCancel),
+          WoodTagButton(label: 'お店の方に確認してもらう', onPressed: onAskStaff, primary: true),
+          const SizedBox(height: 14),
+          WoodTagButton(label: 'もう一度確かめる', onPressed: onRetry),
+          const SizedBox(height: 14),
+          WoodTagButton(label: '戻る', onPressed: onCancel),
         ],
       ),
     );

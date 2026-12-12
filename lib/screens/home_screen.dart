@@ -1,12 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../models/app_state.dart';
 import '../models/route_guide.dart';
 import '../theme.dart';
 import '../widgets/app_header.dart';
 import '../widgets/shukuba_seal.dart';
 import '../widgets/stamp_mark.dart';
+import '../widgets/wa_parts.dart';
 import 'shukuba_screen.dart';
 
 // スタンプ帳。地点ごとのスタンプを図鑑のように並べ、まだのものは空き枠で見せる
@@ -19,7 +21,7 @@ class HomeScreen extends StatelessWidget {
   void _showDetail(BuildContext context, AppState appState, Checkpoint cp) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.paper,
+      backgroundColor: WashiCard.paper,
       showDragHandle: true,
       isScrollControlled: true,
       builder: (_) => _StampDetail(appState: appState, checkpoint: cp),
@@ -33,68 +35,69 @@ class HomeScreen extends StatelessWidget {
     final stampedCount = appState.stampedCheckpointIds.length;
 
     return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            TitleWithSettings(
-              showSettings: showSettings,
-              child: const Text('スタンプ帳',
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.ink)),
-            ),
-            const SizedBox(height: 4),
-            const Text('枚方宿を歩いて、宿場印を集めよう。', style: TextStyle(color: AppColors.inkSoft)),
-            const SizedBox(height: 16),
-
-            _RankCard(appState: appState, rank: rank),
-
-            const SizedBox(height: 20),
-
-            // 集めた数
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                const Text('枚方宿', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                const Spacer(),
-                Text('$stampedCount', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppColors.shu)),
-                Text(' / ${checkpoints.length}', style: const TextStyle(fontSize: 16, color: AppColors.inkSoft)),
-              ],
-            ),
-            const SizedBox(height: 6),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(999),
-              child: LinearProgressIndicator(
-                value: checkpoints.isEmpty ? 0 : stampedCount / checkpoints.length,
-                minHeight: 8,
-                backgroundColor: AppColors.line,
-                color: AppColors.shu,
+      body: SeigaihaBackdrop(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              TitleWithSettings(
+                showSettings: showSettings,
+                child: const Text('スタンプ帳', style: waScreenTitle),
               ),
-            ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 4),
+              const Text('枚方宿を歩いて、宿場印を集めよう。', style: TextStyle(color: AppColors.inkSoft)),
+              const SizedBox(height: 16),
 
-            // 図鑑の一覧
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 0.8,
-              children: [
-                for (final cp in checkpoints)
-                  _StampCard(
-                    checkpoint: cp,
-                    stampedAt: appState.stampedAt[cp.id],
-                    onTap: () => _showDetail(context, appState, cp),
-                  ),
-              ],
-            ),
+              _RankCard(appState: appState, rank: rank),
 
-            const SizedBox(height: 16),
+              const SizedBox(height: 20),
 
-            // 宿場印。全部そろうと開く
-            _ShukubaCard(completed: appState.allStamped, rank: rank),
-          ],
+              // 集めた数
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  const Text('枚方宿', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                  const Spacer(),
+                  Text('$stampedCount', style: waHeading.copyWith(fontSize: 30, color: AppColors.shu)),
+                  Text(' / ${checkpoints.length}', style: const TextStyle(fontSize: 16, color: AppColors.inkSoft)),
+                ],
+              ),
+              const SizedBox(height: 6),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(999),
+                child: LinearProgressIndicator(
+                  value: checkpoints.isEmpty ? 0 : stampedCount / checkpoints.length,
+                  minHeight: 8,
+                  backgroundColor: AppColors.line,
+                  color: AppColors.shu,
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // 図鑑の一覧
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 0.8,
+                children: [
+                  for (final cp in checkpoints)
+                    _StampCard(
+                      checkpoint: cp,
+                      stampedAt: appState.stampedAt[cp.id],
+                      onTap: () => _showDetail(context, appState, cp),
+                    ),
+                ],
+              ),
+
+              const SizedBox(height: 16),
+
+              // 宿場印。全部そろうと開く
+              _ShukubaCard(completed: appState.allStamped, rank: rank),
+            ],
+          ),
         ),
       ),
     );
@@ -110,20 +113,18 @@ class _RankCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.line),
-      ),
+    return WashiCard(
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             decoration: BoxDecoration(color: rank.color, borderRadius: BorderRadius.circular(999)),
-            child: Text(rank.label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+            child: Text(
+              rank.label,
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+            ),
           ),
           const SizedBox(height: 10),
           // 累計の歩数は数字だけを大きく太くして目立たせる（けた数が増えても1行に収める）
@@ -158,27 +159,26 @@ class _RankCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('${appState.distanceKm.toStringAsFixed(1)}km',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.ink)),
+              Text(
+                '${appState.distanceKm.toStringAsFixed(1)}km',
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.ink),
+              ),
               const Text('550km', style: TextStyle(fontSize: 14, color: AppColors.inkSoft)),
             ],
           ),
           // 位が上がる様子を確かめるためのボタン。デバッグ実行のときだけ出す
           if (kDebugMode) ...[
             const SizedBox(height: 12),
-            // 画面が狭いときは2段に折り返す
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 10,
-              runSpacing: 8,
+            const Text('デモ用（開発中だけ表示）', style: TextStyle(fontSize: 13, color: AppColors.inkSoft)),
+            const SizedBox(height: 4),
+            Row(
               children: [
-                OutlinedButton(
-                  onPressed: () => appState.addDemoDistance(10),
-                  child: const Text('+10km（デモ）'),
+                Expanded(
+                  child: WoodTagButton(label: '+10km', compact: true, onPressed: () => appState.addDemoDistance(10)),
                 ),
-                OutlinedButton(
-                  onPressed: () => appState.addDemoDistance(50),
-                  child: const Text('+50km（デモ）'),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: WoodTagButton(label: '+50km', compact: true, onPressed: () => appState.addDemoDistance(50)),
                 ),
               ],
             ),
@@ -190,8 +190,7 @@ class _RankCard extends StatelessWidget {
 }
 
 // 12345 → 12,345
-String _withComma(int n) =>
-    n.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
+String _withComma(int n) => n.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
 
 String _dateLabel(DateTime d) => '${d.month}月${d.day}日';
 
@@ -227,41 +226,53 @@ class _StampCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final got = stampedAt != null;
+    // 和紙の地に茶色の枠。まだのものは枠も地もうすくする
     return Material(
-      color: got ? Colors.white : Colors.white.withValues(alpha: 0.6),
-      borderRadius: BorderRadius.circular(12),
+      color: got ? WashiCard.paper : WashiCard.paper.withValues(alpha: 0.75),
+      borderRadius: BorderRadius.circular(3),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(3),
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: got ? AppColors.shu.withValues(alpha: 0.4) : AppColors.line),
+            borderRadius: BorderRadius.circular(3),
+            border: Border.all(color: got ? WashiCard.edge : WashiCard.edge.withValues(alpha: 0.35), width: 1.6),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('No.${checkpoint.order.toString().padLeft(2, '0')}',
-                  style: const TextStyle(fontSize: 13, color: AppColors.inkSoft, fontWeight: FontWeight.w700)),
+              Text(
+                'No.${checkpoint.order.toString().padLeft(2, '0')}',
+                style: const TextStyle(fontSize: 13, color: AppColors.inkSoft, fontWeight: FontWeight.w700),
+              ),
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, c) {
                     final size = (c.biggest.shortestSide * 0.9).clamp(40.0, 120.0);
-                    return Center(child: got ? StampMark(order: checkpoint.order, size: size) : _EmptyMark(size: size));
+                    return Center(
+                      child: got ? StampMark(order: checkpoint.order, size: size) : _EmptyMark(size: size),
+                    );
                   },
                 ),
               ),
               FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(spotName(checkpoint),
-                    style: TextStyle(
-                        fontSize: 17, fontWeight: FontWeight.w700, color: got ? AppColors.ink : AppColors.inkSoft)),
+                child: Text(
+                  spotName(checkpoint),
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: got ? AppColors.ink : AppColors.inkSoft,
+                  ),
+                ),
               ),
               FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(got ? _dateLabel(stampedAt!) : '-',
-                    style: TextStyle(fontSize: 14, color: got ? AppColors.shu : AppColors.inkSoft)),
+                child: Text(
+                  got ? _dateLabel(stampedAt!) : '-',
+                  style: TextStyle(fontSize: 14, color: got ? AppColors.shu : AppColors.inkSoft),
+                ),
               ),
             ],
           ),
@@ -288,8 +299,8 @@ class _StampDetail extends StatelessWidget {
     final quizText = quiz == null || result != null
         ? null
         : !got
-            ? 'スタンプを押すと挑戦できます'
-            : 'まだ答えていません';
+        ? 'スタンプを押すと挑戦できます'
+        : 'まだ答えていません';
 
     return SafeArea(
       child: ListView(
@@ -298,9 +309,11 @@ class _StampDetail extends StatelessWidget {
         children: [
           Center(child: got ? StampMark(order: checkpoint.order, size: 140) : const _EmptyMark(size: 140)),
           const SizedBox(height: 16),
-          Text('No.${checkpoint.order.toString().padLeft(2, '0')}　${spotName(checkpoint)}',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.ink)),
+          Text(
+            'No.${checkpoint.order.toString().padLeft(2, '0')}　${spotName(checkpoint)}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.ink),
+          ),
           const SizedBox(height: 8),
           // お店のジャンル（和菓子店・カフェなど）は、項目名を付けずに札のように出す
           Center(child: _GenreTag(text: spotCategory(checkpoint))),
@@ -308,14 +321,14 @@ class _StampDetail extends StatelessWidget {
           _DetailRow(label: '押した日', value: got ? _dateLabel(at) : '-'),
           _DetailRow(label: '場所', value: checkpoint.name),
           if (quizText != null) _DetailRow(label: 'クイズ', value: quizText),
-          if (quiz != null && result != null) ...[
-            const SizedBox(height: 16),
-            _QuizReview(quiz: quiz, correct: result),
-          ],
+          if (quiz != null && result != null) ...[const SizedBox(height: 16), _QuizReview(quiz: quiz, correct: result)],
           if (!got) ...[
             const SizedBox(height: 12),
-            const Text('地点のQRを読むと、スタンプが押されます。',
-                textAlign: TextAlign.center, style: TextStyle(color: AppColors.inkSoft)),
+            const Text(
+              '地点のQRを読むと、スタンプが押されます。',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.inkSoft),
+            ),
           ],
         ],
       ),
@@ -332,35 +345,43 @@ class _QuizReview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.line),
-      ),
+    return WashiCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Text('クイズ', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.inkSoft)),
+              const Text(
+                'クイズ',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.inkSoft),
+              ),
               const Spacer(),
-              Text(correct ? '正解' : '不正解',
-                  style: TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w700, color: correct ? AppColors.shu : AppColors.inkSoft)),
+              Text(
+                correct ? '正解' : '不正解',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: correct ? AppColors.shu : AppColors.inkSoft,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 8),
-          Text(quiz.question, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.ink)),
+          Text(
+            quiz.question,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.ink),
+          ),
           const SizedBox(height: 10),
           for (final option in quiz.options)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: Row(
                 children: [
-                  Icon(option == quiz.correctAnswer ? Icons.check_circle : Icons.circle_outlined,
-                      color: option == quiz.correctAnswer ? AppColors.indigo : AppColors.line, size: 24),
+                  Icon(
+                    option == quiz.correctAnswer ? Icons.check_circle : Icons.circle_outlined,
+                    color: option == quiz.correctAnswer ? AppColors.indigo : AppColors.line,
+                    size: 24,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -392,7 +413,10 @@ class _GenreTag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       color: AppColors.indigo,
-      child: Text(text, style: const TextStyle(fontSize: 15, color: Colors.white, fontWeight: FontWeight.w700)),
+      child: Text(
+        text,
+        style: const TextStyle(fontSize: 15, color: Colors.white, fontWeight: FontWeight.w700),
+      ),
     );
   }
 }
@@ -407,11 +431,16 @@ class _DetailRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.line))),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.line)),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 80, child: Text(label, style: const TextStyle(color: AppColors.inkSoft))),
+          SizedBox(
+            width: 80,
+            child: Text(label, style: const TextStyle(color: AppColors.inkSoft)),
+          ),
           Expanded(child: Text(value, style: const TextStyle(fontSize: 16))),
         ],
       ),
@@ -430,17 +459,20 @@ class _ShukubaCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: completed ? Colors.white : Colors.white.withValues(alpha: 0.6),
-      borderRadius: BorderRadius.circular(12),
+      color: completed ? WashiCard.paper : WashiCard.paper.withValues(alpha: 0.75),
+      borderRadius: BorderRadius.circular(3),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(3),
         // まだそろっていないときは押せない
         onTap: completed ? () => ShukubaScreen.open(context) : null,
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: completed ? AppColors.gold : AppColors.line, width: completed ? 2 : 1),
+            borderRadius: BorderRadius.circular(3),
+            border: Border.all(
+              color: completed ? AppColors.shu : WashiCard.edge.withValues(alpha: 0.35),
+              width: completed ? 2.2 : 1.6,
+            ),
           ),
           child: Row(
             children: [
@@ -464,8 +496,10 @@ class _ShukubaCard extends StatelessWidget {
                   children: [
                     const Text('枚方宿の宿場印', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 2),
-                    Text(completed ? '今の位：${rank.label}（押すと詳しく見られます）' : 'スタンプを全部集めると手に入ります',
-                        style: const TextStyle(color: AppColors.inkSoft)),
+                    Text(
+                      completed ? '今の位：${rank.label}（押すと詳しく見られます）' : 'スタンプを全部集めると手に入ります',
+                      style: const TextStyle(color: AppColors.inkSoft),
+                    ),
                   ],
                 ),
               ),

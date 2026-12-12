@@ -73,6 +73,7 @@ flutter:
     - assets/images/
     # 同梱しているフォントのライセンス（アプリと一緒に配る必要がある）
     - assets/fonts/ShipporiMincho-OFL.txt
+    - assets/fonts/ReggaeOne-OFL.txt
     # 線画は黒1色・背景透明。色はアプリ側で付ける（スタンプは朱色、宿場印は位の色）
     - assets/stamps/
     - assets/shukuba/
@@ -85,6 +86,21 @@ flutter:
       fonts:
         - asset: assets/fonts/ShipporiMincho-SemiBold.ttf
           weight: 600
+    # 見出しと木札のボタンに使う、角ばった太い書体「Reggae One」（Google Fonts・OFL）
+    # 太さは1種類だけなので、太字を指定した文字も同じファイルで出す（無理に太くして文字がつぶれないように）
+    - family: Reggae One
+      fonts:
+        - asset: assets/fonts/ReggaeOne-Regular.ttf
+        - asset: assets/fonts/ReggaeOne-Regular.ttf
+          weight: 500
+        - asset: assets/fonts/ReggaeOne-Regular.ttf
+          weight: 600
+        - asset: assets/fonts/ReggaeOne-Regular.ttf
+          weight: 700
+        - asset: assets/fonts/ReggaeOne-Regular.ttf
+          weight: 800
+        - asset: assets/fonts/ReggaeOne-Regular.ttf
+          weight: 900
 
   # To add assets to your application, add an assets section, like this:
   # assets:

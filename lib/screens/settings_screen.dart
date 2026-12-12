@@ -2,8 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
+
 import '../models/app_state.dart';
 import '../theme.dart';
+import '../widgets/wa_parts.dart';
 import '../widgets/how_to_sheet.dart';
 import 'start_screen.dart';
 
@@ -88,8 +90,14 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
         title: const Text('タイトル画面に戻りますか？'),
         content: const Text('スタンプやクーポンの記録は、そのまま残ります。', style: TextStyle(fontSize: 18)),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('いいえ', style: TextStyle(fontSize: 18))),
-          FilledButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('はい', style: TextStyle(fontSize: 18))),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('いいえ', style: TextStyle(fontSize: 18)),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('はい', style: TextStyle(fontSize: 18)),
+          ),
         ],
       ),
     );
@@ -107,35 +115,33 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
         backgroundColor: AppColors.paper,
         title: const Text('設定', style: TextStyle(fontWeight: FontWeight.w700)),
       ),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          const _SectionTitle('使い方'),
-          _Item(
-            icon: Icons.help_outline,
-            title: '使い方を見る',
-            onTap: () => showHowTo(context),
-          ),
-          const _SectionTitle('位置情報と歩数'),
-          _locationItem(),
-          _stepsItem(appState),
-          const _SectionTitle('アプリについて'),
-          _Item(
-            icon: Icons.privacy_tip_outlined,
-            title: '情報の扱いについて',
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const _PrivacyScreen())),
-          ),
-          const _Item(icon: Icons.map_outlined, title: '地図の出典', subtitle: '© OpenStreetMap の協力者'),
-          _Item(
-            icon: Icons.description_outlined,
-            title: 'ライセンス',
-            onTap: () => showLicensePage(context: context, applicationName: '五十七次めぐり'),
-          ),
-          if (widget.showBackToTitle) ...[
-            const SizedBox(height: 24),
-            _Item(icon: Icons.home_outlined, title: 'タイトル画面に戻る', onTap: _backToTitle),
+      body: SeigaihaBackdrop(
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
+            const _SectionTitle('使い方'),
+            _Item(icon: Icons.help_outline, title: '使い方を見る', onTap: () => showHowTo(context)),
+            const _SectionTitle('位置情報と歩数'),
+            _locationItem(),
+            _stepsItem(appState),
+            const _SectionTitle('アプリについて'),
+            _Item(
+              icon: Icons.privacy_tip_outlined,
+              title: '情報の扱いについて',
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const _PrivacyScreen())),
+            ),
+            const _Item(icon: Icons.map_outlined, title: '地図の出典', subtitle: '© OpenStreetMap の協力者'),
+            _Item(
+              icon: Icons.description_outlined,
+              title: 'ライセンス',
+              onTap: () => showLicensePage(context: context, applicationName: '五十七次めぐり'),
+            ),
+            if (widget.showBackToTitle) ...[
+              const SizedBox(height: 24),
+              _Item(icon: Icons.home_outlined, title: 'タイトル画面に戻る', onTap: _backToTitle),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -153,12 +159,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
       icon: Icons.location_on_outlined,
       title: '位置情報',
       subtitle: text,
-      action: button == null
-          ? null
-          : OutlinedButton(
-              onPressed: _fixLocation,
-              child: Text(button, style: const TextStyle(fontSize: 16)),
-            ),
+      action: button == null ? null : WoodTagButton(label: button, compact: true, onPressed: _fixLocation),
     );
   }
 
@@ -198,11 +199,13 @@ class _NumberedSteps extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 12,
-                  backgroundColor: AppColors.indigo,
+                  backgroundColor: const Color(0xFF4A2F17),
                   child: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontSize: 14)),
                 ),
                 const SizedBox(width: 8),
-                Expanded(child: Text(steps[i], style: const TextStyle(fontSize: 16, color: AppColors.ink))),
+                Expanded(
+                  child: Text(steps[i], style: const TextStyle(fontSize: 16, color: AppColors.ink)),
+                ),
               ],
             ),
           ),
@@ -222,7 +225,7 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 6),
-      child: Text(text, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.inkSoft)),
+      child: Text(text, style: minchoStyle.copyWith(fontSize: 16, color: AppColors.inkSoft)),
     );
   }
 }
@@ -240,13 +243,16 @@ class _Item extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 和紙の地に、茶色のうすい区切り線
     return Material(
-      color: Colors.white,
+      color: WashiCard.paper,
       child: InkWell(
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.line))),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: WashiCard.edge.withValues(alpha: 0.3))),
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -265,10 +271,7 @@ class _Item extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(n, style: const TextStyle(fontSize: 14, color: AppColors.inkSoft)),
                     ],
-                    if (action case final a?) ...[
-                      const SizedBox(height: 8),
-                      a,
-                    ],
+                    if (action case final a?) ...[const SizedBox(height: 8), a],
                   ],
                 ),
               ),
@@ -300,16 +303,25 @@ class _PrivacyScreen extends StatelessWidget {
         backgroundColor: AppColors.paper,
         title: const Text('情報の扱いについて', style: TextStyle(fontWeight: FontWeight.w700)),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          for (final (title, body) in items) ...[
-            Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.ink)),
-            const SizedBox(height: 4),
-            Text(body, style: const TextStyle(fontSize: 16, height: 1.5, color: AppColors.ink)),
-            const SizedBox(height: 20),
+      body: SeigaihaBackdrop(
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            for (final (title, body) in items) ...[
+              WashiCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: minchoStyle.copyWith(fontSize: 18)),
+                    const SizedBox(height: 4),
+                    Text(body, style: waBody.copyWith(fontSize: 16, height: 1.5)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

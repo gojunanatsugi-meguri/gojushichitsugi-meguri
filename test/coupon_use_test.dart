@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:gojushichitsugi_meguri/main.dart';
 import 'package:gojushichitsugi_meguri/models/app_state.dart';
 import 'package:gojushichitsugi_meguri/services/progress_store.dart';
+import 'package:gojushichitsugi_meguri/widgets/used_hanko.dart';
 
 import 'quiz_flow_test.dart' show scanDemo;
 import 'widget_test.dart' show startApp;
@@ -94,7 +95,7 @@ void main() {
     await tester.tap(find.text('使う'));
     await tester.pumpAndSettle();
     expect(find.textContaining('使用済み（'), findsOneWidget);
-    expect(find.text('使用済'), findsOneWidget); // 引換券に押された判子
+    expect(find.byType(UsedHanko), findsOneWidget); // 引換券に押された判子
     expect(find.text('このクーポンを使う'), findsNothing);
   });
 }

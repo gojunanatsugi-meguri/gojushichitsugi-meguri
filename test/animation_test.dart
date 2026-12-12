@@ -63,12 +63,12 @@ void main() {
       find.descendant(of: find.byType(UsedHanko), matching: find.byType(Transform)).first,
     );
     expect(pressed.transform.getMaxScaleOnAxis(), closeTo(1.0, 0.001));
-    expect(find.text('使用済'), findsOneWidget);
+    expect(find.bySemanticsLabel('使用済'), findsOneWidget);
   });
 
   testWidgets('前に使ったクーポンの判子は、動かずに押した状態で出る', (tester) async {
     await tester.pumpWidget(wrap(const UsedHanko(size: 100)));
     expect(tester.hasRunningAnimations, false);
-    expect(find.text('使用済'), findsOneWidget);
+    expect(find.bySemanticsLabel('使用済'), findsOneWidget);
   });
 }
