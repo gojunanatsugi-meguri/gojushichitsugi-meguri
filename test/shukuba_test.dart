@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 // 宿場印のテスト。全部の地点のスタンプがそろったときに手に入り、説明の画面が開くことを確かめる
 
 import 'package:flutter/material.dart';
@@ -29,6 +30,21 @@ void reduceMotion(WidgetTester tester) {
 }
 
 void main() {
+  test('Android・iOS・Webでは問屋が藍色、本陣が朱色になる', () {
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+      debugDefaultTargetPlatformOverride = platform;
+      expect(ranks.map((rank) => rank.color), [
+        const Color(0xFFB08D57),
+        const Color(0xFF8C8C8C),
+        const Color(0xFF345B83),
+        const Color(0xFFB54735),
+        const Color(0xFFD4AF37),
+      ]);
+      expect(ranks.map((rank) => rank.minKm), [0, 110, 220, 330, 440]);
+    }
+  });
+
   test('スタンプがそろっていないときは、宿場印はまだない', () {
     final s = AppState()..checkIn(findShopById('shop1')!);
     expect(s.shukubaObtainedAt, isNull);

@@ -211,10 +211,7 @@ class _EmptyMark extends StatelessWidget {
         color: AppColors.paper,
         border: Border.all(color: AppColors.line, width: 3),
       ),
-      child: Text(
-        '？',
-        style: TextStyle(fontSize: size * 0.36, color: AppColors.line, fontWeight: FontWeight.w700),
-      ),
+      child: Icon(Icons.question_mark, size: size * 0.36, color: AppColors.line, semanticLabel: '未獲得'),
     );
   }
 }

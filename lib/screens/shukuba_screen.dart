@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../models/app_state.dart';
 import '../theme.dart';
-import '../widgets/river_boat.dart';
 import '../widgets/shukuba_seal.dart';
 import '../widgets/wa_parts.dart';
 
@@ -85,15 +84,7 @@ class ShukubaScreen extends StatelessWidget {
 
               _Section(
                 title: '枚方宿について',
-                child: const Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // 淀川を船が流れていく絵。船と船頭の内側は、カードの紙の色で塗る
-                    RiverBoat(background: WashiCard.paper),
-                    SizedBox(height: 8),
-                    Text(shukubaHistory, style: waBody),
-                  ],
-                ),
+                child: const Text(shukubaHistory, style: waBody),
               ),
               const SizedBox(height: 24),
 
