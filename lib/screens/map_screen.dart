@@ -299,24 +299,9 @@ class _MapScreenState extends State<MapScreen> {
                         if (_currentPosition != null)
                           Marker(
                             point: _currentPosition!,
-                            width: 28,
-                            height: 28,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Colors.blue,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.white,
-                                  width: 4,
-                                ),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: Colors.black26,
-                                    blurRadius: 6,
-                                  ),
-                                ],
-                              ),
-                            ),
+                            width: _CurrentLocationMarker.width,
+                            height: _CurrentLocationMarker.height,
+                            child: _CurrentLocationMarker(rank: appState.currentRank),
                           ),
                       ],
                     ),
@@ -543,6 +528,115 @@ class _BubbleArrow extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// 現在地の印。足元の青い点が現在地で、その上に今の位（旅人・飛脚・問屋・本陣・大名）の人物が立つ。
+// 点のまわりには、地面に広がるような楕円の波紋をくり返し出す（動きを減らす設定の人には、止めた輪を出す）。
+// 絵は assets/images/rank_<位のkey>.png（例：rank_tabibito.png）。背景透明で、縦長の絵も枠に収まるよう縮める。
+// 絵がない位は、点と波紋だけを出す。
+// 印の中心が地図の位置に来るので、人物の高さと同じ空きを下にも取って、点が真ん中に来るようにしている
+class _CurrentLocationMarker extends StatefulWidget {
+  const _CurrentLocationMarker({required this.rank});
+
+  final Rank rank;
+
+  // 人物の絵を出す高さ
+  static const figureHeight = 60.0;
+  static const width = 72.0;
+  static const height = figureHeight * 2;
+
+  static String assetFor(Rank rank) => 'assets/images/rank_${rank.key}.png';
+
+  @override
+  State<_CurrentLocationMarker> createState() => _CurrentLocationMarkerState();
+}
+
+class _CurrentLocationMarkerState extends State<_CurrentLocationMarker> with SingleTickerProviderStateMixin {
+  late final AnimationController _ripple = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _ripple
+        ..stop()
+        ..value = 0.6;
+    } else if (!_ripple.isAnimating) {
+      _ripple.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _ripple.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const dot = 20.0;
+    return Semantics(
+      label: '現在地（${widget.rank.label}）',
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(child: CustomPaint(painter: _RipplePainter(_ripple))),
+          // 足元の点（ここが現在地）
+          Center(
+            child: Container(
+              width: dot,
+              height: dot,
+              decoration: BoxDecoration(
+                color: Colors.blue,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 3),
+                boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4)],
+              ),
+            ),
+          ),
+          // 人物。足が点の上に少し重なるよう、点の真ん中まで下げる
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            height: _CurrentLocationMarker.figureHeight,
+            child: Image.asset(
+              _CurrentLocationMarker.assetFor(widget.rank),
+              fit: BoxFit.contain,
+              alignment: Alignment.bottomCenter,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// 足元から地面に広がる波紋。横長の楕円にして、地面に置いたように見せる
+class _RipplePainter extends CustomPainter {
+  _RipplePainter(this.progress) : super(repaint: progress);
+
+  final Animation<double> progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final t = progress.value;
+    final w = 20 + (size.width - 20) * t;
+    final rect = Rect.fromCenter(center: size.center(Offset.zero), width: w, height: w * 0.45);
+    final opacity = (1 - t) * 0.5;
+    canvas.drawOval(rect, Paint()..color = Colors.blue.withValues(alpha: opacity * 0.5));
+    canvas.drawOval(
+      rect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = Colors.blue.withValues(alpha: opacity),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _RipplePainter oldDelegate) => false;
 }
 
 class _MapButton extends StatelessWidget {
